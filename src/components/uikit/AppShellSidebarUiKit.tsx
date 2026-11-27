@@ -256,23 +256,26 @@ import { MENU_SHELL_TINTS, SHELL_TINT_MASK_LIGHT } from '@/constants/shellThemes
         </div>
       </UiDocSection>
 
-      {/* SECTION 2: Sidebar Footer Actions & Account Profile */}
+      {/* SECTION 2: Sidebar Navigation Header & Account Profile */}
       <UiDocSection
         id="shl-sidebar-profile"
-        title="Sidebar Footer Actions & Account Profile"
-        description="Struktur bawah sidebar tanpa kotak kartu (unboxed): garis pemisah halus di atas, item Back to Home dan Settings (statis tanpa perpindahan halaman), label seksi ACCOUNT, serta baris profil User / Role yang membuka halaman Profile saat diklik."
-        classesHint="border-t border-black/[0.08] pt-3 / text-[11px] uppercase tracking-[0.06em] / w-10 h-10 rounded-full object-cover"
-        codeSnippet={`<div className="shrink-0 pt-3 mt-2 border-t border-black/[0.08] dark:border-white/[0.08]">
-  <div className="space-y-1">
-    <button type="button" onClick={(e) => e.preventDefault()} className="w-full flex items-center gap-3 px-2.5 py-2 rounded-lg text-[14px] font-medium text-[#374151] dark:text-gray-200 hover:bg-black/[0.04]">
-      <ArrowLeft className="w-[18px] h-[18px] text-[#525866]" />
-      <span>Back to Home</span>
-    </button>
-    <button type="button" onClick={(e) => e.preventDefault()} className="w-full flex items-center gap-3 px-2.5 py-2 rounded-lg text-[14px] font-medium text-[#374151] dark:text-gray-200 hover:bg-black/[0.04]">
-      <Settings className="w-[18px] h-[18px] text-[#525866]" />
-      <span>Settings</span>
-    </button>
-  </div>
+        title="Sidebar Header Action & Account Profile"
+        description="Tombol Back to Home ditempatkan tepat di bawah logo dan di atas daftar menu (statis tanpa perpindahan halaman), sedangkan footer bawah sidebar berisi Settings, label seksi ACCOUNT, serta baris profil User / Role tanpa kotak kartu yang membuka halaman Profile saat diklik."
+        classesHint="pb-3 mb-2 border-b border-black/[0.08] / footer: border-t pt-3 / text-[11px] uppercase tracking-[0.06em]"
+        codeSnippet={`{/* Below Logo, Above Menu */}
+<div className="shrink-0 pb-3 mb-2 border-b border-black/[0.08] dark:border-white/[0.08]">
+  <button type="button" onClick={(e) => e.preventDefault()} className="w-full flex items-center gap-3 px-2.5 py-2 rounded-lg text-[14px] font-medium text-[#374151] dark:text-gray-200 hover:bg-black/[0.04]">
+    <ArrowLeft className="w-[18px] h-[18px] text-[#525866]" />
+    <span>Back to Home</span>
+  </button>
+</div>
+
+{/* Sidebar Footer */}
+<div className="shrink-0 pt-3 mt-2 border-t border-black/[0.08] dark:border-white/[0.08]">
+  <button type="button" onClick={(e) => e.preventDefault()} className="w-full flex items-center gap-3 px-2.5 py-2 rounded-lg text-[14px] font-medium text-[#374151] dark:text-gray-200 hover:bg-black/[0.04]">
+    <Settings className="w-[18px] h-[18px] text-[#525866]" />
+    <span>Settings</span>
+  </button>
 
   <div className="px-2.5 pt-3.5 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6B7280]">
     ACCOUNT
@@ -290,7 +293,7 @@ import { MENU_SHELL_TINTS, SHELL_TINT_MASK_LIGHT } from '@/constants/shellThemes
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-gray-600 dark:text-gray-400">
-              Uji mode sidebar melebar (260px) dan ringkas (84px). Klik baris profil untuk membuka halaman Profile.
+              Uji mode sidebar melebar (260px) dan ringkas (84px). Back to Home berada di atas menu di bawah logo.
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -317,31 +320,56 @@ import { MENU_SHELL_TINTS, SHELL_TINT_MASK_LIGHT } from '@/constants/shellThemes
                 footerCollapsed ? 'w-[84px]' : 'w-[260px]'
               }`}
             >
-              <div className="pt-3 border-t border-black/[0.08] dark:border-white/[0.08]">
-                <div className="space-y-1">
-                  <button
-                    type="button"
-                    onClick={(e) => e.preventDefault()}
-                    title="Back to Home"
-                    className={`w-full flex items-center ${
-                      footerCollapsed ? 'justify-center px-0' : 'gap-3 px-2.5'
-                    } py-2 rounded-lg text-[14px] font-medium text-[#374151] dark:text-gray-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors cursor-pointer`}
-                  >
-                    <ArrowLeft className="w-[18px] h-[18px] text-[#525866] dark:text-gray-400 shrink-0" />
-                    {!footerCollapsed && <span className="truncate">Back to Home</span>}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(e) => e.preventDefault()}
-                    title="Settings"
-                    className={`w-full flex items-center ${
-                      footerCollapsed ? 'justify-center px-0' : 'gap-3 px-2.5'
-                    } py-2 rounded-lg text-[14px] font-medium text-[#374151] dark:text-gray-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors cursor-pointer`}
-                  >
-                    <Settings className="w-[18px] h-[18px] text-[#525866] dark:text-gray-400 shrink-0" />
-                    {!footerCollapsed && <span className="truncate">Settings</span>}
-                  </button>
+              {/* Mini Logo Header */}
+              <div className={`flex items-center ${footerCollapsed ? 'justify-center' : 'gap-2.5 px-2'} pb-3`}>
+                <div className="w-8 h-8 rounded-full bg-[#ee2e65] text-white flex items-center justify-center shrink-0">
+                  <Layers className="w-3.5 h-3.5" />
                 </div>
+                {!footerCollapsed && (
+                  <div className="min-w-0">
+                    <div className="text-[14px] font-semibold text-[#1C1D21] dark:text-[#F3F4F6] leading-tight">
+                      UI KIT
+                    </div>
+                    <div className="text-[10px] text-[#646772] dark:text-gray-400 leading-tight">
+                      Design System
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Back to Home below logo, above menu */}
+              <div className="pb-2.5 mb-2.5 border-b border-black/[0.08] dark:border-white/[0.08]">
+                <button
+                  type="button"
+                  onClick={(e) => e.preventDefault()}
+                  title="Back to Home"
+                  className={`w-full flex items-center ${
+                    footerCollapsed ? 'justify-center px-0' : 'gap-3 px-2.5'
+                  } py-2 rounded-lg text-[14px] font-medium text-[#374151] dark:text-gray-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors cursor-pointer`}
+                >
+                  <ArrowLeft className="w-[18px] h-[18px] text-[#525866] dark:text-gray-400 shrink-0" />
+                  {!footerCollapsed && <span className="truncate">Back to Home</span>}
+                </button>
+              </div>
+
+              {/* Mini Menu Hint */}
+              <div className="pb-3 text-[11px] font-medium text-gray-400 dark:text-gray-500 px-2.5">
+                {!footerCollapsed ? 'Design System Menu...' : '···'}
+              </div>
+
+              {/* Footer */}
+              <div className="pt-3 border-t border-black/[0.08] dark:border-white/[0.08]">
+                <button
+                  type="button"
+                  onClick={(e) => e.preventDefault()}
+                  title="Settings"
+                  className={`w-full flex items-center ${
+                    footerCollapsed ? 'justify-center px-0' : 'gap-3 px-2.5'
+                  } py-2 rounded-lg text-[14px] font-medium text-[#374151] dark:text-gray-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors cursor-pointer`}
+                >
+                  <Settings className="w-[18px] h-[18px] text-[#525866] dark:text-gray-400 shrink-0" />
+                  {!footerCollapsed && <span className="truncate">Settings</span>}
+                </button>
 
                 {!footerCollapsed && (
                   <div className="px-2.5 pt-4 pb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6B7280] dark:text-gray-400">

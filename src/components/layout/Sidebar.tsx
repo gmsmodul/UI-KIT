@@ -107,7 +107,7 @@ export const Sidebar: React.FC = () => {
       } p-4 select-none`}
     >
       {/* Brand Logo Header */}
-      <div className="shrink-0 flex items-center justify-between px-2 pt-1 pb-4">
+      <div className="shrink-0 flex items-center justify-between px-2 pt-1 pb-3">
         <button
           type="button"
           onClick={() => selectUiNode('utilities', 'Grid')}
@@ -133,6 +133,21 @@ export const Sidebar: React.FC = () => {
           className="hidden md:flex w-8 h-8 rounded-lg hover:bg-black/5 dark:hover:bg-white/[0.06] items-center justify-center text-[#5A5D67] dark:text-gray-400 transition-colors cursor-pointer shrink-0"
         >
           <PanelLeft className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* Back to Home (Below Logo, Above Menu) */}
+      <div className="shrink-0 pb-3 mb-2 border-b border-black/[0.08] dark:border-white/[0.08]">
+        <button
+          type="button"
+          onClick={(e) => e.preventDefault()}
+          title={!sidebarOpen ? 'Back to Home' : undefined}
+          className={`w-full flex items-center ${
+            sidebarOpen ? 'gap-3 px-2.5' : 'justify-center px-0'
+          } py-2 rounded-lg text-[14px] font-medium text-[#374151] dark:text-gray-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] hover:text-[#111827] dark:hover:text-white transition-colors cursor-pointer`}
+        >
+          <ArrowLeft className="w-[18px] h-[18px] text-[#525866] dark:text-gray-400 shrink-0" />
+          {sidebarOpen && <span className="truncate">Back to Home</span>}
         </button>
       </div>
 
@@ -207,18 +222,6 @@ export const Sidebar: React.FC = () => {
       {/* Sidebar Footer Actions & Account Profile */}
       <div className="shrink-0 pt-3 mt-2 border-t border-black/[0.08] dark:border-white/[0.08]">
         <div className="space-y-1">
-          <button
-            type="button"
-            onClick={(e) => e.preventDefault()}
-            title={!sidebarOpen ? 'Back to Home' : undefined}
-            className={`w-full flex items-center ${
-              sidebarOpen ? 'gap-3 px-2.5' : 'justify-center px-0'
-            } py-2 rounded-lg text-[14px] font-medium text-[#374151] dark:text-gray-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] hover:text-[#111827] dark:hover:text-white transition-colors cursor-pointer`}
-          >
-            <ArrowLeft className="w-[18px] h-[18px] text-[#525866] dark:text-gray-400 shrink-0" />
-            {sidebarOpen && <span className="truncate">Back to Home</span>}
-          </button>
-
           <button
             type="button"
             onClick={(e) => e.preventDefault()}

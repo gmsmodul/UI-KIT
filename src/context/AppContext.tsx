@@ -72,6 +72,17 @@ export interface UiKitUpdateItem {
 
 const INITIAL_UI_UPDATES: UiKitUpdateItem[] = [
   {
+    id: 'UI-UPD-FONT',
+    title: 'Font Families: Figtree & Manrope',
+    desc: 'Penambahan typeface Figtree & Manrope lengkap dengan utilitas font-figtree / font-manrope, pratinjau spesimen di Typography, dan pengatur font global.',
+    time: 'Just now',
+    unread: true,
+    theme: 'mint',
+    groupId: 'utilities',
+    itemLabel: 'Typography',
+    sectionId: 'typo-font-families',
+  },
+  {
     id: 'UI-UPD-SHELL',
     title: 'App Shell, Sidebar & Profile Page',
     desc: 'Gradasi sidebar lebih muda melarut ke putih, footer profil User (Role) dengan halaman Profile khusus saat diklik, dan sudut konten konsentris 18px yang tajam.',
@@ -397,6 +408,10 @@ interface AppContextType {
   setTheme: (theme: 'light' | 'dark') => void;
   toggleTheme: () => void;
 
+  // App Typography Font Family
+  fontFamily: 'figtree' | 'manrope' | 'system';
+  setFontFamily: (font: 'figtree' | 'manrope' | 'system') => void;
+
   // Account Profile State
   userProfile: UserProfileData;
   updateUserProfile: (patch: Partial<UserProfileData>) => void;
@@ -647,6 +662,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
+
+  // App Typography Font Family
+  const [fontFamily, setFontFamily] = useState<'figtree' | 'manrope' | 'system'>(() => {
+    if (typeof window === 'undefined') return 'figtree';
+    try {
+      const saved = window.localStorage.getItem('uikit_font_v1');
+      return saved === 'manrope' || saved === 'system' ? saved : 'figtree';
+    } catch {
+      return 'figtree';
+    }
+  });
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.dataset.font = fontFamily;
+    try {
+      window.localStorage.setItem('uikit_font_v1', fontFamily);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [fontFamily]);
 
   // Toasts
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -2088,6 +2124,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         theme,
         setTheme,
         toggleTheme,
+        fontFamily,
+        setFontFamily,
         userProfile,
         updateUserProfile,
         resetUserProfile,

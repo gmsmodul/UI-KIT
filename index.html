@@ -9,12 +9,24 @@
     <meta property="og:description" content="UI KIT design system showcasing utilities, data display, data entry, feedback, tables, navigation, behavioral motion, and mobile UI kit components." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <script>
       try {
         if (localStorage.getItem('uikit_theme_v1') === 'dark') {
           document.documentElement.classList.add('dark');
           document.documentElement.dataset.theme = 'dark';
           document.documentElement.style.colorScheme = 'dark';
+        }
+        var savedFont = localStorage.getItem('uikit_font_v1');
+        if (savedFont === 'manrope' || savedFont === 'system' || savedFont === 'figtree') {
+          document.documentElement.dataset.font = savedFont;
+        } else {
+          document.documentElement.dataset.font = 'figtree';
         }
       } catch (e) {}
     </script>

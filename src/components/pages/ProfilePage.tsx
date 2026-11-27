@@ -16,6 +16,7 @@ import {
   Check,
   RotateCcw,
   Minus,
+  Type,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { ProfileCard } from '../ui/ProfileCard';
@@ -59,6 +60,8 @@ export const ProfilePage: React.FC = () => {
     setActivePage,
     theme,
     setTheme,
+    fontFamily,
+    setFontFamily,
     sidebarOpen,
     setSidebarOpen,
     triggerToast,
@@ -487,6 +490,49 @@ export const ProfilePage: React.FC = () => {
                   >
                     Mini
                   </button>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#F0F2F6] dark:border-white/[0.06]">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Type className="w-4 h-4 text-[#5A5D67] dark:text-gray-400 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium text-[#1C1D21] dark:text-gray-100">
+                      Font Utama
+                    </div>
+                    <div className="text-xs text-[#646772] dark:text-gray-400">
+                      {fontFamily === 'figtree'
+                        ? 'Figtree aktif'
+                        : fontFamily === 'manrope'
+                          ? 'Manrope aktif'
+                          : 'Font sistem aktif'}
+                    </div>
+                  </div>
+                </div>
+                <div className="inline-flex p-0.5 rounded-lg bg-gray-100 dark:bg-[#121418] border border-black/[0.06] dark:border-white/[0.08]">
+                  {(
+                    [
+                      { id: 'figtree', label: 'Figtree' },
+                      { id: 'manrope', label: 'Manrope' },
+                      { id: 'system', label: 'System' },
+                    ] as const
+                  ).map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setFontFamily(item.id);
+                        triggerToast('Font Diperbarui', `Font aplikasi diubah ke ${item.label}.`, 'success');
+                      }}
+                      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                        fontFamily === item.id
+                          ? 'bg-white dark:bg-[#232730] text-[#1C1D21] dark:text-white shadow-2xs'
+                          : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 

@@ -15,7 +15,7 @@ interface UtilitiesUiKitProps {
 }
 
 export const UtilitiesUiKit: React.FC<UtilitiesUiKitProps> = ({ activeSubJump }) => {
-  const { triggerToast } = useApp();
+  const { triggerToast, fontFamily, setFontFamily } = useApp();
 
   // Interactive states
   const [gridGutter, setGridGutter] = useState<'gap-2' | 'gap-4' | 'gap-6'>('gap-4');
@@ -190,6 +190,7 @@ export const UtilitiesUiKit: React.FC<UtilitiesUiKitProps> = ({ activeSubJump })
         <UiDocPage
           title="Typography"
           subLinks={[
+            { id: 'typo-font-families', label: 'Font Families (Figtree & Manrope)' },
             { id: 'typo-headings', label: 'Headings' },
             { id: 'typo-display', label: 'Display headings' },
             { id: 'typo-headings-icon', label: 'Headings Icon' },
@@ -205,24 +206,163 @@ export const UtilitiesUiKit: React.FC<UtilitiesUiKitProps> = ({ activeSubJump })
           ]}
         >
           <UiDocSection
+            id="typo-font-families"
+            title="Font Families (Figtree & Manrope)"
+            description="Dua jenis huruf sans-serif modern yang tersedia secara global: Figtree (geometris ramah dan ringkas untuk antarmuka & judul) dan Manrope (humanis presisi tinggi untuk keterbacaan angka dan tabel)."
+            classesHint="font-figtree / font-manrope / font-sans"
+            codeSnippet={`{/* Terapkan langsung lewat utilitas Tailwind */}
+<h1 className="font-figtree text-2xl font-bold tracking-tight">
+  Heading dengan Figtree
+</h1>
+<p className="font-manrope text-sm font-medium text-gray-600">
+  Paragraf & angka tabular dengan Manrope 0123456789
+</p>`}
+            actions={
+              <div className="inline-flex items-center gap-1 p-0.5 rounded-lg bg-gray-100 dark:bg-[#1B1E24] border border-gray-200 dark:border-white/[0.08] text-xs">
+                {(
+                  [
+                    { id: 'figtree', label: 'Figtree' },
+                    { id: 'manrope', label: 'Manrope' },
+                    { id: 'system', label: 'System' },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setFontFamily(item.id);
+                      triggerToast('Font Diterapkan', `Font global diubah ke ${item.label}.`, 'success');
+                    }}
+                    className={`px-2.5 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
+                      fontFamily === item.id
+                        ? 'bg-white dark:bg-[#121418] text-gray-900 dark:text-white shadow-2xs'
+                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            }
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {[
+                {
+                  id: 'figtree' as const,
+                  name: 'Figtree',
+                  className: 'font-figtree',
+                  tag: 'Geometric Sans',
+                  summary: 'Ringkas, hangat, dan bersih untuk judul, navigasi sidebar, serta label komponen UI.',
+                  sample: 'Aa Bb Cc Gg Qq Rr 0123456789',
+                },
+                {
+                  id: 'manrope' as const,
+                  name: 'Manrope',
+                  className: 'font-manrope',
+                  tag: 'Modern Semi-Condensed Sans',
+                  summary: 'Kontur modern dengan keterbacaan tajam pada paragraf panjang, KPI, dan data tabel.',
+                  sample: 'Aa Bb Cc Gg Qq Rr 0123456789',
+                },
+              ].map((font) => {
+                const isActive = fontFamily === font.id;
+                return (
+                  <div
+                    key={font.id}
+                    className={`${font.className} rounded-2xl border p-5 transition-all flex flex-col justify-between gap-4 ${
+                      isActive
+                        ? 'border-[#ee2e65] bg-[#FEF1F5]/40 dark:bg-[#ee2e65]/10'
+                        : 'border-gray-200 dark:border-white/[0.08] bg-gray-50/70 dark:bg-[#16191F]'
+                    }`}
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#ee2e65]">
+                            {font.tag}
+                          </div>
+                          <h3 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white mt-0.5">
+                            {font.name}
+                          </h3>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFontFamily(font.id);
+                            triggerToast('Font Aktif', `${font.name} diterapkan ke seluruh aplikasi.`, 'success');
+                          }}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
+                            isActive
+                              ? 'bg-[#ee2e65] text-white'
+                              : 'bg-white dark:bg-[#121418] text-gray-800 dark:text-gray-200 border border-gray-300 dark:border-white/[0.12] hover:bg-gray-100 dark:hover:bg-[#1E222B]'
+                          }`}
+                        >
+                          {isActive ? 'Aktif Global' : `Gunakan ${font.name}`}
+                        </button>
+                      </div>
+
+                      <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                        {font.summary}
+                      </p>
+
+                      <div className="p-3 rounded-xl bg-white dark:bg-[#121418] border border-gray-200/80 dark:border-white/[0.08] text-base font-semibold tracking-tight text-gray-900 dark:text-gray-100 tabular-nums">
+                        {font.sample}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-4 gap-2 pt-2 border-t border-gray-200/80 dark:border-white/[0.08] text-xs">
+                      {[
+                        { w: 'font-normal', label: 'Regular 400' },
+                        { w: 'font-medium', label: 'Medium 500' },
+                        { w: 'font-semibold', label: 'Semibold 600' },
+                        { w: 'font-bold', label: 'Bold 700' },
+                      ].map((weight) => (
+                        <div key={weight.label} className="space-y-0.5">
+                          <div className={`text-base text-gray-900 dark:text-white ${weight.w}`}>Ag</div>
+                          <div className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
+                            {weight.label}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </UiDocSection>
+
+          <UiDocSection
             id="typo-headings"
             title="Headings"
-            classesHint="text-[32px] text-[24px] text-[20px] text-[16px] text-[14px] text-[12px]"
-            codeSnippet={`<h1 className="text-[32px] font-bold">h1. Heading Utama</h1>\n<h2 className="text-[24px] font-bold">h2. Sub Judul Seksi</h2>\n<h3 className="text-[20px] font-semibold">h3. Judul Kartu</h3>\n<h4 className="text-[16px] font-semibold">h4. Judul Kelompok</h4>\n<h5 className="text-[14px] font-semibold">h5. Label Bagian</h5>\n<h6 className="text-[12px] font-semibold">h6. Label Mikro</h6>`}
+            description={
+              <>
+                Semua elemen heading HTML mulai dari <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">&lt;h1&gt;</code> hingga{' '}
+                <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">&lt;h6&gt;</code> (serta kelas utilitas <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">.h1</code>–<code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">.h6</code>) menggunakan font aktif aplikasi (<span className="font-semibold capitalize">{fontFamily}</span>).
+              </>
+            }
+            classesHint=".h1 (2.5rem/40px) .h2 (2rem/32px) .h3 (1.75rem/28px) .h4 (1.5rem/24px) .h5 (1.25rem/20px) .h6 (1rem/16px)"
+            codeSnippet={`<h1>h1. UI KIT heading</h1>
+<h2>h2. UI KIT heading</h2>
+<h3>h3. UI KIT heading</h3>
+<h4>h4. UI KIT heading</h4>
+<h5>h5. UI KIT heading</h5>
+<h6>h6. UI KIT heading</h6>
+
+{/* Atau gunakan kelas .h1 - .h6 pada elemen non-heading */}
+<p className="text-[2.5rem] font-semibold">h1. UI KIT heading</p>`}
             noPadding
           >
-            <div className="divide-y divide-gray-200">
+            <div className="divide-y divide-gray-200 dark:divide-white/[0.08]">
               {[
-                { tag: 'h1. UI KIT heading', cls: 'text-[32px] font-bold text-gray-900', spec: 'Bold 2rem (32px)' },
-                { tag: 'h2. UI KIT heading', cls: 'text-[24px] font-bold text-gray-900', spec: 'Bold 1.5rem (24px)' },
-                { tag: 'h3. UI KIT heading', cls: 'text-[20px] font-semibold text-gray-900', spec: 'Semibold 1.25rem (20px)' },
-                { tag: 'h4. UI KIT heading', cls: 'text-[16px] font-semibold text-gray-900', spec: 'Semibold 1rem (16px)' },
-                { tag: 'h5. UI KIT heading', cls: 'text-[14px] font-semibold text-gray-900', spec: 'Semibold 0.875rem (14px)' },
-                { tag: 'h6. UI KIT heading', cls: 'text-[12px] font-semibold text-gray-900', spec: 'Semibold 0.75rem (12px)' },
+                { tag: 'h1. UI KIT heading', cls: 'text-[2rem] sm:text-[2.5rem] leading-[1.2] font-semibold text-gray-900 dark:text-gray-100', spec: '2.5rem (40px)' },
+                { tag: 'h2. UI KIT heading', cls: 'text-[1.65rem] sm:text-[2rem] leading-[1.25] font-semibold text-gray-900 dark:text-gray-100', spec: '2rem (32px)' },
+                { tag: 'h3. UI KIT heading', cls: 'text-[1.4rem] sm:text-[1.75rem] leading-[1.25] font-semibold text-gray-900 dark:text-gray-100', spec: '1.75rem (28px)' },
+                { tag: 'h4. UI KIT heading', cls: 'text-[1.25rem] sm:text-[1.5rem] leading-[1.3] font-semibold text-gray-900 dark:text-gray-100', spec: '1.5rem (24px)' },
+                { tag: 'h5. UI KIT heading', cls: 'text-[1.125rem] sm:text-[1.25rem] leading-[1.35] font-semibold text-gray-900 dark:text-gray-100', spec: '1.25rem (20px)' },
+                { tag: 'h6. UI KIT heading', cls: 'text-[1rem] leading-[1.4] font-semibold text-gray-900 dark:text-gray-100', spec: '1rem (16px)' },
               ].map((row) => (
                 <div key={row.tag} className="px-6 py-4 flex items-center justify-between gap-4">
                   <span className={row.cls}>{row.tag}</span>
-                  <span className="text-xs text-gray-500 shrink-0 tabular-nums">{row.spec}</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0 tabular-nums">{row.spec}</span>
                 </div>
               ))}
             </div>
@@ -231,19 +371,32 @@ export const UtilitiesUiKit: React.FC<UtilitiesUiKitProps> = ({ activeSubJump })
           <UiDocSection
             id="typo-display"
             title="Display headings"
-            classesHint="text-4xl font-bold tracking-tight"
-            codeSnippet={`<div className="text-4xl font-bold tracking-tight">Display 1</div>\n<div className="text-3xl font-bold tracking-tight">Display 2</div>\n<div className="text-2xl font-bold tracking-tight">Display 3</div>`}
+            description={
+              <>
+                Ketika membutuhkan heading yang lebih menonjol untuk hero atau tajuk utama, gunakan skala <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">.display-1</code> hingga <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">.display-6</code> dengan bobot ringan dan ukuran yang lebih besar.
+              </>
+            }
+            classesHint=".display-1 (5rem) .display-2 (4.5rem) .display-3 (4rem) .display-4 (3.5rem) .display-5 (3rem) .display-6 (2.5rem) font-light"
+            codeSnippet={`<h1 className="text-[clamp(2.75rem,5vw,5rem)] font-light tracking-tight">Display 1</h1>
+<h1 className="text-[clamp(2.5rem,4.5vw,4.5rem)] font-light tracking-tight">Display 2</h1>
+<h1 className="text-[clamp(2.25rem,4vw,4rem)] font-light tracking-tight">Display 3</h1>
+<h1 className="text-[clamp(2rem,3.5vw,3.5rem)] font-light tracking-tight">Display 4</h1>
+<h1 className="text-[clamp(1.75rem,3vw,3rem)] font-light tracking-tight">Display 5</h1>
+<h1 className="text-[clamp(1.5rem,2.5vw,2.5rem)] font-light tracking-tight">Display 6</h1>`}
             noPadding
           >
-            <div className="divide-y divide-gray-200">
+            <div className="divide-y divide-gray-200 dark:divide-white/[0.08]">
               {[
-                { label: 'Display 1', cls: 'text-4xl font-bold tracking-tight text-gray-950', spec: 'Bold 2.25rem (36px)' },
-                { label: 'Display 2', cls: 'text-3xl font-bold tracking-tight text-gray-900', spec: 'Bold 1.875rem (30px)' },
-                { label: 'Display 3', cls: 'text-2xl font-bold tracking-tight text-gray-900', spec: 'Bold 1.5rem (24px)' },
+                { label: 'Display 1', cls: 'text-[clamp(2.5rem,5vw,5rem)] leading-[1.1] font-light tracking-tight text-gray-950 dark:text-white', spec: '5rem (80px)' },
+                { label: 'Display 2', cls: 'text-[clamp(2.25rem,4.5vw,4.5rem)] leading-[1.12] font-light tracking-tight text-gray-950 dark:text-white', spec: '4.5rem (72px)' },
+                { label: 'Display 3', cls: 'text-[clamp(2rem,4vw,4rem)] leading-[1.15] font-light tracking-tight text-gray-900 dark:text-gray-100', spec: '4rem (64px)' },
+                { label: 'Display 4', cls: 'text-[clamp(1.85rem,3.5vw,3.5rem)] leading-[1.15] font-light tracking-tight text-gray-900 dark:text-gray-100', spec: '3.5rem (56px)' },
+                { label: 'Display 5', cls: 'text-[clamp(1.65rem,3vw,3rem)] leading-[1.2] font-light tracking-tight text-gray-900 dark:text-gray-100', spec: '3rem (48px)' },
+                { label: 'Display 6', cls: 'text-[clamp(1.5rem,2.5vw,2.5rem)] leading-[1.2] font-light tracking-tight text-gray-900 dark:text-gray-100', spec: '2.5rem (40px)' },
               ].map((row) => (
-                <div key={row.label} className="px-6 py-4 flex items-center justify-between gap-4">
+                <div key={row.label} className="px-6 py-4 flex items-center justify-between gap-4 overflow-hidden">
                   <span className={row.cls}>{row.label}</span>
-                  <span className="text-xs text-gray-500 shrink-0 tabular-nums">{row.spec}</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0 tabular-nums">{row.spec}</span>
                 </div>
               ))}
             </div>
@@ -254,28 +407,35 @@ export const UtilitiesUiKit: React.FC<UtilitiesUiKitProps> = ({ activeSubJump })
             title="Headings Icon"
             description={
               <>
-                Gunakan <code className="px-1.5 py-0.5 rounded bg-gray-100 text-primary-700 font-mono text-xs">.heading-wth-icon</code> untuk menyandingkan ikon dengan judul bagian.
+                Gunakan kelas <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">.heading-wth-icon</code> untuk menyandingkan ikon dengan heading <code className="font-mono text-xs">h1</code> sampai <code className="font-mono text-xs">h6</code>.
               </>
             }
-            classesHint="flex items-center gap-3 font-semibold text-gray-900"
-            codeSnippet={`<h2 className="flex items-center gap-3 text-2xl font-semibold text-gray-900">\n  <Monitor className="w-6 h-6 text-gray-700" />\n  <span>h2. UI KIT heading</span>\n</h2>`}
+            classesHint=".heading-wth-icon / flex items-center gap-3 font-semibold"
+            codeSnippet={`<h1 className="flex items-center gap-3 text-[2.5rem] font-semibold">
+  <Monitor className="w-8 h-8 text-gray-600" />
+  <span>h1. UI KIT heading</span>
+</h1>
+<h2 className="flex items-center gap-3 text-[2rem] font-semibold">
+  <Monitor className="w-7 h-7 text-gray-600" />
+  <span>h2. UI KIT heading</span>
+</h2>`}
             noPadding
           >
-            <div className="divide-y divide-gray-200">
+            <div className="divide-y divide-gray-200 dark:divide-white/[0.08]">
               {[
-                { label: 'h1. UI KIT heading', cls: 'text-[32px] font-semibold', iconCls: 'w-7 h-7', spec: 'Semibold 2rem (32px)' },
-                { label: 'h2. UI KIT heading', cls: 'text-[24px] font-semibold', iconCls: 'w-6 h-6', spec: 'Semibold 1.5rem (24px)' },
-                { label: 'h3. UI KIT heading', cls: 'text-[20px] font-semibold', iconCls: 'w-5 h-5', spec: 'Semibold 1.25rem (20px)' },
-                { label: 'h4. UI KIT heading', cls: 'text-[16px] font-semibold', iconCls: 'w-4 h-4', spec: 'Semibold 1rem (16px)' },
-                { label: 'h5. UI KIT heading', cls: 'text-[14px] font-semibold', iconCls: 'w-4 h-4', spec: 'Semibold 0.875rem (14px)' },
-                { label: 'h6. UI KIT heading', cls: 'text-[12px] font-semibold', iconCls: 'w-3.5 h-3.5', spec: 'Semibold 0.75rem (12px)' },
+                { label: 'h1. UI KIT heading', cls: 'text-[1.85rem] sm:text-[2.5rem] font-semibold', iconCls: 'w-7 h-7 sm:w-8 sm:h-8', spec: '2.5rem (40px)' },
+                { label: 'h2. UI KIT heading', cls: 'text-[1.6rem] sm:text-[2rem] font-semibold', iconCls: 'w-6 h-6 sm:w-7 sm:h-7', spec: '2rem (32px)' },
+                { label: 'h3. UI KIT heading', cls: 'text-[1.35rem] sm:text-[1.75rem] font-semibold', iconCls: 'w-5 h-5 sm:w-6 sm:h-6', spec: '1.75rem (28px)' },
+                { label: 'h4. UI KIT heading', cls: 'text-[1.2rem] sm:text-[1.5rem] font-semibold', iconCls: 'w-5 h-5', spec: '1.5rem (24px)' },
+                { label: 'h5. UI KIT heading', cls: 'text-[1.1rem] sm:text-[1.25rem] font-semibold', iconCls: 'w-4 h-4', spec: '1.25rem (20px)' },
+                { label: 'h6. UI KIT heading', cls: 'text-[1rem] font-semibold', iconCls: 'w-4 h-4', spec: '1rem (16px)' },
               ].map((row) => (
                 <div key={row.label} className="px-6 py-4 flex items-center justify-between gap-4">
-                  <div className={`flex items-center gap-3 text-gray-900 ${row.cls}`}>
-                    <Monitor className={`${row.iconCls} text-gray-600 shrink-0`} />
+                  <div className={`flex items-center gap-3 text-gray-900 dark:text-gray-100 ${row.cls}`}>
+                    <Monitor className={`${row.iconCls} text-gray-500 dark:text-gray-400 shrink-0`} />
                     <span>{row.label}</span>
                   </div>
-                  <span className="text-xs text-gray-500 shrink-0 tabular-nums">{row.spec}</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0 tabular-nums">{row.spec}</span>
                 </div>
               ))}
             </div>
@@ -286,26 +446,29 @@ export const UtilitiesUiKit: React.FC<UtilitiesUiKitProps> = ({ activeSubJump })
             title="Title"
             description={
               <>
-                Gunakan variasi kelas <code className="px-1.5 py-0.5 rounded bg-gray-100 text-primary-700 font-mono text-xs">title-lg</code>,{' '}
-                <code className="px-1.5 py-0.5 rounded bg-gray-100 text-primary-700 font-mono text-xs">title</code>,{' '}
-                <code className="px-1.5 py-0.5 rounded bg-gray-100 text-primary-700 font-mono text-xs">title-sm</code>, dan{' '}
-                <code className="px-1.5 py-0.5 rounded bg-gray-100 text-primary-700 font-mono text-xs">title-xs</code> untuk ukuran judul komponen.
+                Gunakan variasi kelas <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">.title-lg</code>,{' '}
+                <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">.title</code>,{' '}
+                <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">.title-sm</code>, dan{' '}
+                <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">.title-xs</code> untuk ukuran judul komponen dan kartu.
               </>
             }
-            classesHint="text-[18px] text-[16px] text-[14px] text-[12px] font-semibold"
-            codeSnippet={`<div className="text-[18px] font-semibold">Title Lg</div>\n<div className="text-[16px] font-semibold">Title Default</div>\n<div className="text-[14px] font-semibold">Title sm</div>\n<div className="text-[12px] font-semibold">Title xs</div>`}
+            classesHint=".title-lg (1.25rem) / .title (1rem) / .title-sm (0.875rem) / .title-xs (0.75rem)"
+            codeSnippet={`<div className="text-[1.25rem] font-semibold">Title Lg</div>
+<div className="text-[1rem] font-semibold">Title Default</div>
+<div className="text-[0.875rem] font-semibold">Title sm</div>
+<div className="text-[0.75rem] font-semibold">Title xs</div>`}
             noPadding
           >
-            <div className="divide-y divide-gray-200">
+            <div className="divide-y divide-gray-200 dark:divide-white/[0.08]">
               {[
-                { label: 'Title Lg', cls: 'text-[18px] font-semibold text-gray-900', spec: 'Semibold 1.125rem (18px)' },
-                { label: 'Title Default', cls: 'text-[16px] font-semibold text-gray-900', spec: 'Semibold 1rem (16px)' },
-                { label: 'Title sm', cls: 'text-[14px] font-semibold text-gray-900', spec: 'Semibold 0.875rem (14px)' },
-                { label: 'Title xs', cls: 'text-[12px] font-semibold text-gray-900', spec: 'Semibold 0.75rem (12px)' },
+                { label: 'Title Lg', cls: 'text-[1.25rem] font-semibold text-gray-900 dark:text-gray-100', spec: '.title-lg · 1.25rem (20px)' },
+                { label: 'Title Default', cls: 'text-[1rem] font-semibold text-gray-900 dark:text-gray-100', spec: '.title · 1rem (16px)' },
+                { label: 'Title sm', cls: 'text-[0.875rem] font-semibold text-gray-900 dark:text-gray-100', spec: '.title-sm · 0.875rem (14px)' },
+                { label: 'Title xs', cls: 'text-[0.75rem] font-semibold text-gray-900 dark:text-gray-100', spec: '.title-xs · 0.75rem (12px)' },
               ].map((row) => (
                 <div key={row.label} className="px-6 py-3.5 flex items-center justify-between gap-4">
                   <span className={row.cls}>{row.label}</span>
-                  <span className="text-xs text-gray-500 shrink-0 tabular-nums">{row.spec}</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0 tabular-nums">{row.spec}</span>
                 </div>
               ))}
             </div>
@@ -316,25 +479,31 @@ export const UtilitiesUiKit: React.FC<UtilitiesUiKitProps> = ({ activeSubJump })
             title="Title with divider"
             description={
               <>
-                Gunakan garis pembatas horizontal pada judul bagian dengan pola{' '}
-                <code className="px-1.5 py-0.5 rounded bg-gray-100 text-primary-700 font-mono text-xs">.title-wth-divider</code>.
+                Tambahkan kelas <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">.title-wth-divider</code> bersama variasi ukuran judul (<code className="font-mono text-xs">.title-lg</code>, <code className="font-mono text-xs">.title</code>, <code className="font-mono text-xs">.title-sm</code>, <code className="font-mono text-xs">.title-xs</code>) untuk memisahkan seksi dengan garis horizontal.
               </>
             }
-            classesHint="flex items-center gap-4 flex-1 h-px bg-gray-300"
-            codeSnippet={`<div className="flex items-center gap-4">\n  <span className="text-[16px] font-semibold text-gray-900 shrink-0">Title Default</span>\n  <span className="h-px flex-1 bg-gray-300" />\n</div>`}
+            classesHint=".title-wth-divider / flex items-center gap-4 flex-1 h-px bg-gray-200"
+            codeSnippet={`<div className="flex items-center gap-4">
+  <span className="text-[1.25rem] font-semibold shrink-0">Title Lg</span>
+  <span className="h-px flex-1 bg-gray-200 dark:bg-white/[0.10]" />
+</div>
+<div className="flex items-center gap-4">
+  <span className="text-[1rem] font-semibold shrink-0">Title Default</span>
+  <span className="h-px flex-1 bg-gray-200 dark:bg-white/[0.10]" />
+</div>`}
             noPadding
           >
-            <div className="divide-y divide-gray-200">
+            <div className="divide-y divide-gray-200 dark:divide-white/[0.08]">
               {[
-                { label: 'Title Lg', cls: 'text-[18px] font-semibold text-gray-900', spec: 'Semibold 1.125rem (18px)' },
-                { label: 'Title Default', cls: 'text-[16px] font-semibold text-gray-900', spec: 'Semibold 1rem (16px)' },
-                { label: 'Title sm', cls: 'text-[14px] font-semibold text-gray-900', spec: 'Semibold 0.875rem (14px)' },
-                { label: 'Title xs', cls: 'text-[12px] font-semibold text-gray-900', spec: 'Semibold 0.75rem (12px)' },
+                { label: 'Title Lg', cls: 'text-[1.25rem] font-semibold text-gray-900 dark:text-gray-100', spec: '1.25rem (20px)' },
+                { label: 'Title Default', cls: 'text-[1rem] font-semibold text-gray-900 dark:text-gray-100', spec: '1rem (16px)' },
+                { label: 'Title sm', cls: 'text-[0.875rem] font-semibold text-gray-900 dark:text-gray-100', spec: '0.875rem (14px)' },
+                { label: 'Title xs', cls: 'text-[0.75rem] font-semibold text-gray-900 dark:text-gray-100', spec: '0.75rem (12px)' },
               ].map((row) => (
-                <div key={row.label} className="px-6 py-3.5 flex items-center gap-4">
+                <div key={row.label} className="px-6 py-4 flex items-center gap-4">
                   <span className={`${row.cls} shrink-0`}>{row.label}</span>
-                  <span className="h-px flex-1 bg-gray-300" />
-                  <span className="text-xs text-gray-500 shrink-0 tabular-nums">{row.spec}</span>
+                  <span className="h-px flex-1 bg-gray-200 dark:bg-white/[0.10]" />
+                  <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0 tabular-nums">{row.spec}</span>
                 </div>
               ))}
             </div>
@@ -345,27 +514,33 @@ export const UtilitiesUiKit: React.FC<UtilitiesUiKitProps> = ({ activeSubJump })
             title="Title with Icon"
             description={
               <>
-                Gunakan kombinasi ikon pendamping sebelum judul untuk menegaskan kategori konten menggunakan{' '}
-                <code className="px-1.5 py-0.5 rounded bg-gray-100 text-primary-700 font-mono text-xs">.title-icon</code>.
+                Gunakan <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">.title-wth-icon</code> bersama <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">.title-icon</code> untuk menonjolkan judul bagian dengan ikon dan opsi lencana warna.
               </>
             }
-            classesHint="inline-flex items-center gap-2.5 font-semibold"
-            codeSnippet={`<div className="flex items-center gap-2.5 text-[16px] font-semibold text-gray-900">\n  <Monitor className="w-4 h-4 text-primary-600" />\n  <span>Title Default</span>\n</div>`}
+            classesHint=".title-wth-icon .title-icon / inline-flex items-center gap-2.5 font-semibold"
+            codeSnippet={`<div className="flex items-center gap-2.5 text-[1.25rem] font-semibold text-gray-900">
+  <span className="w-7 h-7 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center">
+    <Monitor className="w-4 h-4" />
+  </span>
+  <span>Title Lg</span>
+</div>`}
             noPadding
           >
-            <div className="divide-y divide-gray-200">
+            <div className="divide-y divide-gray-200 dark:divide-white/[0.08]">
               {[
-                { label: 'Title Lg', cls: 'text-[18px] font-semibold text-gray-900', iconCls: 'w-4 h-4', spec: 'Semibold 1.125rem (18px)' },
-                { label: 'Title Default', cls: 'text-[16px] font-semibold text-gray-900', iconCls: 'w-4 h-4', spec: 'Semibold 1rem (16px)' },
-                { label: 'Title sm', cls: 'text-[14px] font-semibold text-gray-900', iconCls: 'w-3.5 h-3.5', spec: 'Semibold 0.875rem (14px)' },
-                { label: 'Title xs', cls: 'text-[12px] font-semibold text-gray-900', iconCls: 'w-3 h-3', spec: 'Semibold 0.75rem (12px)' },
+                { label: 'Title Lg', cls: 'text-[1.25rem] font-semibold text-gray-900 dark:text-gray-100', iconCls: 'w-4 h-4', boxCls: 'w-7 h-7 rounded-lg bg-primary-50 dark:bg-[#ee2e65]/15 text-primary-600 dark:text-[#f895b5]', spec: '1.25rem (20px)' },
+                { label: 'Title Default', cls: 'text-[1rem] font-semibold text-gray-900 dark:text-gray-100', iconCls: 'w-4 h-4', boxCls: 'w-6 h-6 rounded-md bg-gray-100 dark:bg-[#1B1E24] text-gray-600 dark:text-gray-300', spec: '1rem (16px)' },
+                { label: 'Title sm', cls: 'text-[0.875rem] font-semibold text-gray-900 dark:text-gray-100', iconCls: 'w-3.5 h-3.5', boxCls: 'w-5 h-5 rounded-md bg-gray-100 dark:bg-[#1B1E24] text-gray-600 dark:text-gray-300', spec: '0.875rem (14px)' },
+                { label: 'Title xs', cls: 'text-[0.75rem] font-semibold text-gray-900 dark:text-gray-100', iconCls: 'w-3 h-3', boxCls: 'w-4.5 h-4.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-gray-600 dark:text-gray-300', spec: '0.75rem (12px)' },
               ].map((row) => (
                 <div key={row.label} className="px-6 py-3.5 flex items-center justify-between gap-4">
                   <div className={`flex items-center gap-2.5 ${row.cls}`}>
-                    <Monitor className={`${row.iconCls} text-gray-600 shrink-0`} />
+                    <span className={`${row.boxCls} flex items-center justify-center shrink-0`}>
+                      <Monitor className={row.iconCls} />
+                    </span>
                     <span>{row.label}</span>
                   </div>
-                  <span className="text-xs text-gray-500 shrink-0 tabular-nums">{row.spec}</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0 tabular-nums">{row.spec}</span>
                 </div>
               ))}
             </div>
@@ -376,32 +551,85 @@ export const UtilitiesUiKit: React.FC<UtilitiesUiKitProps> = ({ activeSubJump })
             title="Blockquote"
             description={
               <>
-                Untuk menyorot kutipan dari sumber lain dalam dokumen, bungkus teks menggunakan elemen{' '}
-                <code className="px-1.5 py-0.5 rounded bg-gray-100 text-primary-700 font-mono text-xs">&lt;blockquote&gt;</code>.
+                Untuk mengutip blok konten dari sumber lain, bungkus HTML kutipan di dalam <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">&lt;blockquote className=&quot;blockquote&quot;&gt;</code> beserta <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">&lt;figcaption className=&quot;blockquote-footer&quot;&gt;</code> dan utilitas perataan (<code className="font-mono text-xs">text-left</code>, <code className="font-mono text-xs">text-center</code>, <code className="font-mono text-xs">text-right</code>).
               </>
             }
-            classesHint="blockquote space-y-1.5 text-base text-gray-800"
-            codeSnippet={`<blockquote className="space-y-1.5">\n  <p className="text-base text-gray-800 italic">\n    “Desain sistem yang baik membuat setiap komponen terasa konsisten, cepat, dan mudah diprediksi.”\n  </p>\n  <footer className="text-xs text-gray-500">— Panduan UI KIT Design System</footer>\n</blockquote>`}
+            classesHint="figure > blockquote.blockquote + figcaption.blockquote-footer / text-left text-center text-right"
+            codeSnippet={`<figure className="space-y-2">
+  <blockquote className="text-[1.125rem] text-gray-900 dark:text-gray-100">
+    <p>A well-known quote, contained in a blockquote element.</p>
+  </blockquote>
+  <figcaption className="text-xs text-gray-500 dark:text-gray-400">
+    — Someone famous in <cite className="italic">Source Title</cite>
+  </figcaption>
+</figure>`}
+            noPadding
           >
-            <blockquote className="space-y-1.5">
-              <p className="text-base text-gray-800">
-                “Pendidikan adalah menyalakan api rasa ingin tahu, bukan sekadar mengisi bejana.”
-              </p>
-              <footer className="text-xs text-gray-500">
-                — Plutarch dalam <cite className="italic">Panduan UI KIT</cite>
-              </footer>
-            </blockquote>
+            <div className="divide-y divide-gray-200 dark:divide-white/[0.08]">
+              <div className="p-6 space-y-1.5">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2">
+                  Default Blockquote
+                </div>
+                <blockquote className="text-[1.125rem] text-gray-900 dark:text-gray-100">
+                  <p>A well-known quote, contained in a blockquote element.</p>
+                </blockquote>
+              </div>
+
+              <div className="p-6 space-y-2">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2">
+                  Naming a Source
+                </div>
+                <figure className="space-y-1.5 border-l-2 border-primary-500 pl-4">
+                  <blockquote className="text-[1.125rem] text-gray-900 dark:text-gray-100">
+                    <p>A well-known quote, contained in a blockquote element.</p>
+                  </blockquote>
+                  <figcaption className="text-xs text-gray-500 dark:text-gray-400">
+                    — Someone famous in <cite className="italic">Source Title</cite>
+                  </figcaption>
+                </figure>
+              </div>
+
+              <div className="p-6 space-y-5">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                  Alignment (Center &amp; End)
+                </div>
+                <figure className="space-y-1.5 text-center">
+                  <blockquote className="text-[1.0625rem] text-gray-900 dark:text-gray-100">
+                    <p>A well-known quote, contained in a blockquote element.</p>
+                  </blockquote>
+                  <figcaption className="text-xs text-gray-500 dark:text-gray-400">
+                    — Someone famous in <cite className="italic">Source Title</cite>
+                  </figcaption>
+                </figure>
+                <figure className="space-y-1.5 text-right border-t border-dashed border-gray-200 dark:border-white/[0.08] pt-4">
+                  <blockquote className="text-[1.0625rem] text-gray-900 dark:text-gray-100">
+                    <p>A well-known quote, contained in a blockquote element.</p>
+                  </blockquote>
+                  <figcaption className="text-xs text-gray-500 dark:text-gray-400">
+                    — Someone famous in <cite className="italic">Source Title</cite>
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
           </UiDocSection>
 
           <UiDocSection
             id="typo-customizing"
             title="Customizing headings"
-            classesHint="text-2xl font-semibold text-gray-900 text-gray-500 font-normal"
-            codeSnippet={`<h3 className="text-2xl font-semibold text-gray-900">\n  Fancy display heading{' '}\n  <small className="font-normal text-gray-500">Dengan teks sekunder pudar</small>\n</h3>`}
+            description={
+              <>
+                Gunakan kelas utilitas warna teks untuk menciptakan teks sekunder pudar yang tetap menyatu dalam struktur heading.
+              </>
+            }
+            classesHint="h3 text-2xl font-semibold + small.text-muted"
+            codeSnippet={`<h3 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
+  Fancy display heading{' '}
+  <small className="font-normal text-gray-500 dark:text-gray-400">With faded secondary text</small>
+</h3>`}
           >
-            <h3 className="text-2xl font-semibold text-gray-900">
+            <h3 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
               Fancy display heading{' '}
-              <small className="font-normal text-gray-500">Dengan teks sekunder pudar</small>
+              <small className="font-normal text-gray-500 dark:text-gray-400">With faded secondary text</small>
             </h3>
           </UiDocSection>
 
@@ -410,29 +638,53 @@ export const UtilitiesUiKit: React.FC<UtilitiesUiKitProps> = ({ activeSubJump })
             title="Paragraph"
             description={
               <>
-                Gunakan variasi ukuran paragraf dengan utilitas{' '}
-                <code className="px-1.5 py-0.5 rounded bg-gray-100 text-primary-700 font-mono text-xs">text-xl</code>,{' '}
-                <code className="px-1.5 py-0.5 rounded bg-gray-100 text-primary-700 font-mono text-xs">text-base</code>,{' '}
-                <code className="px-1.5 py-0.5 rounded bg-gray-100 text-primary-700 font-mono text-xs">text-sm</code>, dan{' '}
-                <code className="px-1.5 py-0.5 rounded bg-gray-100 text-primary-700 font-mono text-xs">text-xs</code>.
+                Gunakan variasi ukuran paragraf dengan kelas <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">.p-xl</code> (1.25rem),{' '}
+                <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">.p-lg</code> (1.125rem), default (1rem),{' '}
+                <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">.p-sm</code> (0.875rem), dan{' '}
+                <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">.p-xs</code> (0.75rem).
               </>
             }
-            classesHint="text-xl text-base text-sm text-xs leading-relaxed"
-            codeSnippet={`<p className="text-xl text-gray-800">Paragraph XL...</p>\n<p className="text-base text-gray-800">Paragraph LG...</p>\n<p className="text-sm text-gray-700">Paragraph Default (14px)...</p>\n<p className="text-xs text-gray-600">Paragraph SM (12px)...</p>`}
+            classesHint=".p-xl (text-xl) .p-lg (text-lg) default (text-base) .p-sm (text-sm) .p-xs (text-xs)"
+            codeSnippet={`<p className="text-xl">Paragraph XL — 1.25rem (20px)</p>
+<p className="text-lg">Paragraph LG — 1.125rem (18px)</p>
+<p className="text-base">Paragraph Default — 1rem (16px)</p>
+<p className="text-sm">Paragraph SM — 0.875rem (14px)</p>
+<p className="text-xs">Paragraph XS — 0.75rem (12px)</p>`}
+            noPadding
           >
-            <div className="space-y-4 text-gray-800 leading-relaxed">
-              <p className="text-xl">
-                <strong className="font-semibold">Paragraph XL:</strong> Ringkasan modul pembelajaran interaktif untuk seluruh kelas terhubung.
-              </p>
-              <p className="text-base">
-                <strong className="font-semibold">Paragraph LG:</strong> Materi pembelajaran tersusun bertahap agar siswa mudah memantau pencapaian mingguan.
-              </p>
-              <p className="text-sm text-gray-700">
-                <strong className="font-semibold">Paragraph Default (14px):</strong> Standar ukuran isi utama pada panel, tabel, dan deskripsi modul pembelajaran.
-              </p>
-              <p className="text-xs text-gray-600">
-                <strong className="font-semibold">Paragraph SM (12px):</strong> Catatan kaki, metadata waktu unggah, serta keterangan singkat di bawah kolom input.
-              </p>
+            <div className="divide-y divide-gray-200 dark:divide-white/[0.08]">
+              {[
+                {
+                  label: '.p-xl · 20px',
+                  cls: 'text-xl text-gray-900 dark:text-gray-100 leading-relaxed',
+                  text: 'Vivamus sagittis lacus vel augue laoreet rutrum faucibus dolor auctor. Duis mollis, est non commodo luctus.',
+                },
+                {
+                  label: '.p-lg · 18px',
+                  cls: 'text-lg text-gray-900 dark:text-gray-100 leading-relaxed',
+                  text: 'Vivamus sagittis lacus vel augue laoreet rutrum faucibus dolor auctor. Duis mollis, est non commodo luctus.',
+                },
+                {
+                  label: 'Default · 16px',
+                  cls: 'text-base text-gray-800 dark:text-gray-200 leading-relaxed',
+                  text: 'Vivamus sagittis lacus vel augue laoreet rutrum faucibus dolor auctor. Duis mollis, est non commodo luctus.',
+                },
+                {
+                  label: '.p-sm · 14px',
+                  cls: 'text-sm text-gray-700 dark:text-gray-300 leading-relaxed',
+                  text: 'Vivamus sagittis lacus vel augue laoreet rutrum faucibus dolor auctor. Duis mollis, est non commodo luctus.',
+                },
+                {
+                  label: '.p-xs · 12px',
+                  cls: 'text-xs text-gray-600 dark:text-gray-400 leading-relaxed',
+                  text: 'Vivamus sagittis lacus vel augue laoreet rutrum faucibus dolor auctor. Duis mollis, est non commodo luctus.',
+                },
+              ].map((row) => (
+                <div key={row.label} className="px-6 py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 sm:gap-6">
+                  <p className={row.cls}>{row.text}</p>
+                  <span className="text-xs font-mono text-gray-500 dark:text-gray-400 shrink-0 tabular-nums">{row.label}</span>
+                </div>
+              ))}
             </div>
           </UiDocSection>
 
@@ -441,67 +693,175 @@ export const UtilitiesUiKit: React.FC<UtilitiesUiKitProps> = ({ activeSubJump })
             title="Lead"
             description={
               <>
-                Tampilkan paragraf pembuka yang lebih menonjol menggunakan ukuran{' '}
-                <code className="px-1.5 py-0.5 rounded bg-gray-100 text-primary-700 font-mono text-xs">text-base font-medium</code>.
+                Buat paragraf tampil lebih menonjol sebagai pembuka konten dengan menambahkan kelas{' '}
+                <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">.lead</code> (1.25rem, bobot ringan).
               </>
             }
-            classesHint="text-base sm:text-lg font-normal text-gray-700 leading-relaxed"
-            codeSnippet={`<p className="text-base sm:text-lg text-gray-700 leading-relaxed">\n  Paragraf pembuka yang menonjol untuk menjelaskan ringkasan silabus pembelajaran sebelum masuk ke detail bab.\n</p>`}
+            classesHint=".lead / text-[1.25rem] font-light leading-relaxed"
+            codeSnippet={`<p className="text-[1.25rem] font-light text-gray-700 dark:text-gray-300 leading-relaxed">
+  This is a lead paragraph. It stands out from regular paragraphs.
+</p>`}
           >
-            <p className="text-base sm:text-lg text-gray-700 leading-relaxed">
-              Paragraf pembuka yang menonjol untuk menjelaskan ringkasan silabus pembelajaran sebelum siswa masuk ke detail video dan tugas mingguan.
+            <p className="text-[1.25rem] font-light text-gray-700 dark:text-gray-300 leading-relaxed">
+              This is a lead paragraph. It stands out from regular paragraphs.
             </p>
           </UiDocSection>
 
           <UiDocSection
             id="typo-inline"
             title="Inline text elements"
-            classesHint="mark del ins u strong em small"
-            codeSnippet={`<p className="text-sm text-gray-700">\n  Gunakan <mark>sorotan</mark>, <del>tercoret</del>, <ins>sisipan</ins>, <u>garis bawah</u>, <strong>tebal</strong>, <em>miring</em>, dan <small>teks kecil</small>.\n</p>`}
+            description={
+              <>
+                Gaya standar untuk elemen teks inline HTML5 seperti <code className="font-mono text-xs">&lt;mark&gt;</code>, <code className="font-mono text-xs">&lt;del&gt;</code>, <code className="font-mono text-xs">&lt;s&gt;</code>, <code className="font-mono text-xs">&lt;ins&gt;</code>, <code className="font-mono text-xs">&lt;u&gt;</code>, <code className="font-mono text-xs">&lt;small&gt;</code>, <code className="font-mono text-xs">&lt;strong&gt;</code>, dan <code className="font-mono text-xs">&lt;em&gt;</code>.
+              </>
+            }
+            classesHint="mark del s ins u small strong em"
+            codeSnippet={`<p>You can use the mark tag to <mark>highlight</mark> text.</p>
+<p><del>This line of text is meant to be treated as deleted text.</del></p>
+<p><s>This line of text is meant to be treated as no longer accurate.</s></p>
+<p><ins>This line of text is meant to be treated as an addition to the document.</ins></p>
+<p><u>This line of text will render as underlined.</u></p>
+<p><small>This line of text is meant to be treated as fine print.</small></p>
+<p><strong>This line rendered as bold text.</strong></p>
+<p><em>This line rendered as italicized text.</em></p>`}
           >
-            <div className="space-y-2.5 text-sm text-gray-700">
-              <p>Anda dapat memakai tag <mark className="bg-amber-100 text-amber-900 px-1 rounded">mark</mark> untuk menyorot teks penting.</p>
-              <p><del className="text-gray-500">Baris ini menandakan teks yang telah dihapus atau direvisi.</del></p>
-              <p><ins className="underline decoration-emerald-500">Baris ini menandakan teks tambahan baru pada silabus.</ins></p>
-              <p><u>Baris ini dirender dengan garis bawah.</u></p>
-              <p><strong>Baris ini dirender sebagai teks tebal (bold).</strong></p>
-              <p><em>Baris ini dirender sebagai teks miring (italic).</em></p>
-              <p><small className="text-xs text-gray-500">Baris ini ditujukan sebagai catatan kecil (small print).</small></p>
+            <div className="space-y-2.5 text-sm text-gray-800 dark:text-gray-200">
+              <p>You can use the mark tag to <mark className="bg-amber-100 dark:bg-amber-400/25 text-amber-950 dark:text-amber-100 px-1.5 py-0.5 rounded">highlight</mark> text.</p>
+              <p><del className="text-gray-500 dark:text-gray-400">This line of text is meant to be treated as deleted text.</del></p>
+              <p><s className="text-gray-500 dark:text-gray-400">This line of text is meant to be treated as no longer accurate.</s></p>
+              <p><ins className="underline decoration-emerald-500">This line of text is meant to be treated as an addition to the document.</ins></p>
+              <p><u>This line of text will render as underlined.</u></p>
+              <p><small className="text-xs text-gray-500 dark:text-gray-400">This line of text is meant to be treated as fine print.</small></p>
+              <p><strong>This line rendered as bold text.</strong></p>
+              <p><em>This line rendered as italicized text.</em></p>
             </div>
           </UiDocSection>
 
           <UiDocSection
             id="typo-list"
             title="List"
-            classesHint="list-disc list-decimal list-none flex gap-4"
-            codeSnippet={`<ul className="list-disc list-inside">\n  <li>Modul Video HD</li>\n  <li>Lembar Latihan PDF</li>\n</ul>`}
+            description={
+              <>
+                Variasi daftar mulai dari <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">.list-unstyled</code> (tanpa bullet untuk tingkat pertama), <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">.list-inline</code>, daftar berurutan, hingga <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1B1E24] text-primary-700 dark:text-[#f895b5] font-mono text-xs">Description list (&lt;dl&gt;)</code>.
+              </>
+            }
+            classesHint=".list-unstyled / .list-inline .list-inline-item / dl > dt + dd"
+            codeSnippet={`{/* Unstyled + Nested List */}
+<ul className="list-none space-y-1">
+  <li>This is a list.</li>
+  <li>
+    Are unaffected by this style
+    <ul className="list-disc pl-6 mt-1 space-y-1">
+      <li>nested list item</li>
+      <li>visually retain their bullets</li>
+    </ul>
+  </li>
+</ul>
+
+{/* Inline List */}
+<ul className="flex flex-wrap items-center gap-4">
+  <li>This is a list item.</li>
+  <li>And another one.</li>
+  <li>But they're displayed inline.</li>
+</ul>`}
+            noPadding
           >
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-gray-700">
-              <div>
-                <div className="text-xs font-semibold text-gray-500 mb-2">Disc List</div>
-                <ul className="list-disc list-inside space-y-1">
-                  <li>Modul Video HD</li>
-                  <li>Lembar Latihan PDF</li>
-                  <li>Kuis Evaluasi Bab</li>
-                </ul>
+            <div className="divide-y divide-gray-200 dark:divide-white/[0.08] text-sm text-gray-700 dark:text-gray-300">
+              <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
+                    Unstyled (.list-unstyled)
+                  </div>
+                  <ul className="list-none space-y-1.5">
+                    <li>This is a list.</li>
+                    <li>It appears completely unstyled.</li>
+                    <li>Structurally, it&apos;s still a list.</li>
+                    <li>However, this style only applies to immediate child elements.</li>
+                    <li>
+                      Nested lists:
+                      <ul className="list-disc pl-6 mt-1.5 space-y-1 text-gray-600 dark:text-gray-400">
+                        <li>are unaffected by this style</li>
+                        <li>will still show a bullet</li>
+                        <li>and have appropriate left margin</li>
+                      </ul>
+                    </li>
+                    <li>This may still come in handy in some situations.</li>
+                  </ul>
+                </div>
+
+                <div className="space-y-6">
+                  <div>
+                    <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
+                      Inline (.list-inline)
+                    </div>
+                    <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-gray-900 dark:text-gray-100 font-medium">
+                      <li>This is a list item.</li>
+                      <li>And another one.</li>
+                      <li>But they&apos;re displayed inline.</li>
+                    </ul>
+                  </div>
+
+                  <div>
+                    <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
+                      Ordered List
+                    </div>
+                    <ol className="list-decimal list-inside space-y-1">
+                      <li>Design Tokens &amp; Variables</li>
+                      <li>Typography &amp; Grid Scale</li>
+                      <li>Interactive UI Components</li>
+                    </ol>
+                  </div>
+                </div>
               </div>
-              <div>
-                <div className="text-xs font-semibold text-gray-500 mb-2">Ordered List</div>
-                <ol className="list-decimal list-inside space-y-1">
-                  <li>Prasyarat Dasar</li>
-                  <li>Inti Praktikum</li>
-                  <li>Ujian Akhir Term</li>
-                </ol>
-              </div>
-              <div>
-                <div className="text-xs font-semibold text-gray-500 mb-2">Inline List</div>
-                <ul className="flex flex-wrap gap-3 text-primary-700 font-medium">
-                  <li>Item 1</li>
-                  <li>·</li>
-                  <li>Item 2</li>
-                  <li>·</li>
-                  <li>Item 3</li>
-                </ul>
+
+              <div className="p-6">
+                <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
+                  Description list alignment (&lt;dl&gt;)
+                </div>
+                <dl className="grid grid-cols-1 sm:grid-cols-12 gap-y-3 sm:gap-x-4 text-sm">
+                  <dt className="sm:col-span-3 font-semibold text-gray-900 dark:text-gray-100">
+                    Description lists
+                  </dt>
+                  <dd className="sm:col-span-9 text-gray-600 dark:text-gray-400">
+                    A description list is perfect for defining terms.
+                  </dd>
+
+                  <dt className="sm:col-span-3 font-semibold text-gray-900 dark:text-gray-100">
+                    Term
+                  </dt>
+                  <dd className="sm:col-span-9 text-gray-600 dark:text-gray-400 space-y-1">
+                    <p>Definition for the term.</p>
+                    <p>And some more placeholder definition text.</p>
+                  </dd>
+
+                  <dt className="sm:col-span-3 font-semibold text-gray-900 dark:text-gray-100">
+                    Another term
+                  </dt>
+                  <dd className="sm:col-span-9 text-gray-600 dark:text-gray-400">
+                    This definition is short, so no extra paragraphs or anything.
+                  </dd>
+
+                  <dt className="sm:col-span-3 font-semibold text-gray-900 dark:text-gray-100 truncate">
+                    Truncated term is truncated
+                  </dt>
+                  <dd className="sm:col-span-9 text-gray-600 dark:text-gray-400">
+                    This can be useful when space is tight. Adds an ellipsis at the end.
+                  </dd>
+
+                  <dt className="sm:col-span-3 font-semibold text-gray-900 dark:text-gray-100">
+                    Nesting
+                  </dt>
+                  <dd className="sm:col-span-9">
+                    <dl className="grid grid-cols-1 sm:grid-cols-12 gap-y-2 sm:gap-x-4">
+                      <dt className="sm:col-span-4 font-semibold text-gray-900 dark:text-gray-100">
+                        Nested definition list
+                      </dt>
+                      <dd className="sm:col-span-8 text-gray-600 dark:text-gray-400">
+                        I heard you like definition lists. Let me put a definition list inside your definition list.
+                      </dd>
+                    </dl>
+                  </dd>
+                </dl>
               </div>
             </div>
           </UiDocSection>
