@@ -226,25 +226,38 @@ export const AppOptimizationUiKit: React.FC = () => {
                     type="button"
                     disabled={Boolean(blockingId)}
                     onClick={() => handleToggleTask(task.id)}
-                    className={`touch-target-44 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    className={`touch-target-44 inline-grid place-items-center px-3 py-1.5 rounded-lg border text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       task.completed
-                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                        : 'bg-gray-900 text-white hover:bg-black'
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        : 'bg-gray-900 text-white border-transparent hover:bg-black'
                     }`}
                   >
-                    {isBusy ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Saving...</span>
-                      </>
-                    ) : task.completed ? (
-                      <>
-                        <Check className="w-3.5 h-3.5" />
-                        <span>Done</span>
-                      </>
-                    ) : (
-                      <span>Complete</span>
-                    )}
+                    <span
+                      aria-hidden={!isBusy}
+                      className={`[grid-area:1/1] inline-flex items-center gap-1.5 transition-opacity duration-150 ${
+                        isBusy ? 'opacity-100' : 'opacity-0 invisible'
+                      }`}
+                    >
+                      <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                      <span>Saving...</span>
+                    </span>
+                    <span
+                      aria-hidden={isBusy || !task.completed}
+                      className={`[grid-area:1/1] inline-flex items-center gap-1.5 transition-opacity duration-150 ${
+                        !isBusy && task.completed ? 'opacity-100' : 'opacity-0 invisible'
+                      }`}
+                    >
+                      <Check className="w-3.5 h-3.5 shrink-0" />
+                      <span>Done</span>
+                    </span>
+                    <span
+                      aria-hidden={isBusy || task.completed}
+                      className={`[grid-area:1/1] inline-flex items-center transition-opacity duration-150 ${
+                        !isBusy && !task.completed ? 'opacity-100' : 'opacity-0 invisible'
+                      }`}
+                    >
+                      Complete
+                    </span>
                   </button>
                 </div>
               );

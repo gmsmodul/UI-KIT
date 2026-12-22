@@ -59,7 +59,7 @@ export const InfoPopover: React.FC<InfoPopoverProps> = ({ content, label }) => {
         <div
           role="dialog"
           aria-label={`Info ${label}`}
-          className="animate-ui-pop absolute left-0 top-full mt-2 w-72 sm:w-80 max-w-[calc(100vw-3rem)] rounded-xl border border-gray-300 dark:border-white/[0.12] bg-white/95 dark:bg-[#15181E]/95 backdrop-blur-sm p-3.5 text-xs text-gray-600 dark:text-gray-300 leading-relaxed shadow-[0_14px_34px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.65)] z-40"
+          className="animate-ui-pop absolute left-0 top-full mt-2 w-72 sm:w-80 max-w-[calc(100vw-3rem)] rounded-xl border border-gray-300 dark:border-white/[0.14] bg-white/95 dark:bg-[#252A34]/95 backdrop-blur-md p-3.5 text-xs text-gray-600 dark:text-gray-200 leading-relaxed shadow-[0_14px_34px_-10px_rgba(15,23,42,0.14)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_22px_48px_-12px_rgba(0,0,0,0.72)] z-40"
         >
           {content}
         </div>
@@ -93,7 +93,7 @@ export const UiDocPage: React.FC<UiDocPageProps> = ({
       {/* Minimalist Unboxed Page Header */}
       <div className="pb-4 border-b border-gray-300/85 dark:border-white/[0.08] space-y-2.5">
         <div className="flex items-center gap-2">
-          <h2 className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-[#F3F4F6] tracking-tight">{title}</h2>
+          <h2 className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-[#F3F4F6] tracking-tight ui-text-balance">{title}</h2>
           {description && <InfoPopover content={description} label={title} />}
         </div>
 

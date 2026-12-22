@@ -360,7 +360,7 @@ export const AllAttendanceRecordsCard: React.FC<{ selectedDay: number }> = ({ se
             <div
               role="dialog"
               aria-label="Informasi catatan kehadiran"
-              className="absolute left-0 top-full mt-2 z-30 w-[min(340px,calc(100vw-4rem))] bg-white rounded-2xl border border-black/[0.08] shadow-[0_14px_34px_-10px_rgba(15,23,42,0.18)] p-3.5 text-[12.5px] leading-relaxed text-[#4B4E57] animate-ui-pop select-text cursor-default"
+              className="absolute left-0 top-full mt-2 z-30 w-[min(340px,calc(100vw-4rem))] bg-white dark:bg-[#252A34] rounded-2xl border border-black/[0.08] dark:border-white/[0.14] shadow-[0_14px_34px_-10px_rgba(15,23,42,0.18)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_22px_48px_-12px_rgba(0,0,0,0.72)] p-3.5 text-[12.5px] leading-relaxed text-[#4B4E57] dark:text-gray-200 animate-ui-pop select-text cursor-default"
             >
               Satu catatan terbaru per pengguna. Buka baris pengguna untuk seluruh riwayat kehadiran dan kelas yang tidak dihadiri pada periode aktif.
             </div>

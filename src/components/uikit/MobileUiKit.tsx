@@ -1094,7 +1094,7 @@ export const MobileUiKit: React.FC<MobileUiKitProps> = ({ activeSubJump }) => {
                       initial={{ y: 40, opacity: 0, filter: 'blur(3px)' }}
                       animate={{ y: 0, opacity: 1, filter: 'blur(0px)', transition: { type: 'spring', stiffness: 380, damping: 28 } }}
                       exit={{ y: 36, opacity: 0, filter: 'blur(2px)', transition: { duration: 0.16, ease: [0.23, 1, 0.32, 1] } }}
-                      className="absolute inset-x-4 bottom-2 bg-white dark:bg-[#1B1E24] rounded-t-[20px] p-3 shadow-xl border border-black/[0.14] dark:border-white/[0.12] flex items-center justify-between"
+                      className="absolute inset-x-4 bottom-2 bg-white dark:bg-[#252A34] rounded-t-[20px] p-3 shadow-xl dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_18px_40px_-10px_rgba(0,0,0,0.75)] border border-black/[0.14] dark:border-white/[0.14] flex items-center justify-between"
                     >
                       <span className="text-[11px] font-semibold text-[#1C1D21] dark:text-[#F3F4F6]">
                         Bottom Sheet Aktif

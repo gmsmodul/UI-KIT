@@ -273,7 +273,7 @@ export const Header: React.FC = () => {
                   right: popoverCoords.isSm ? popoverCoords.right : 12,
                   left: popoverCoords.isSm ? undefined : 12,
                 }}
-                className="fixed sm:w-[380px] bg-white dark:bg-[#15181E] rounded-[24px] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.22)] dark:shadow-[0_24px_56px_-12px_rgba(0,0,0,0.65)] border border-black/[0.14] dark:border-white/[0.10] p-4 z-[9999] space-y-3 animate-ui-pop"
+                className="fixed sm:w-[380px] bg-white dark:bg-[#252A34] rounded-[24px] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.22)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_56px_-12px_rgba(0,0,0,0.75)] border border-black/[0.14] dark:border-white/[0.14] p-4 z-[9999] space-y-3 animate-ui-pop"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -295,14 +295,14 @@ export const Header: React.FC = () => {
                 </div>
 
                 {/* Segmented Filter Control */}
-                <div className="flex items-center gap-1 bg-gray-100 dark:bg-[#1B1E24] p-0.5 rounded-lg">
+                <div className="flex items-center gap-1 bg-gray-100 dark:bg-[#1E222B] p-0.5 rounded-lg">
                   {(['All', 'Unread'] as const).map((tab) => (
                     <button
                       key={tab}
                       onClick={() => setUpdatesFilter(tab)}
                       className={`flex-1 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                         updatesFilter === tab
-                          ? 'bg-white dark:bg-[#121418] text-gray-900 dark:text-gray-100 shadow-2xs'
+                          ? 'bg-white dark:bg-[#373E4C] text-gray-900 dark:text-white shadow-2xs'
                           : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
                       }`}
                     >
@@ -324,8 +324,8 @@ export const Header: React.FC = () => {
                         }}
                         className={`w-full text-left p-3 rounded-xl border transition-all flex items-start gap-3 cursor-pointer ${
                           item.unread
-                            ? `${themeCfg.bg} dark:bg-[#1B1E24] border-black/[0.12] dark:border-white/[0.10]`
-                            : 'bg-gray-50 dark:bg-[#121418] border-gray-300 dark:border-white/[0.08] hover:bg-gray-100/70 dark:hover:bg-[#1B1E24]'
+                            ? `${themeCfg.bg} dark:bg-[#2E3440] border-black/[0.12] dark:border-white/[0.12]`
+                            : 'bg-gray-50 dark:bg-[#1E222B]/85 border-gray-300 dark:border-white/[0.08] hover:bg-gray-100/70 dark:hover:bg-[#2E3440]'
                         }`}
                       >
                         <span className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${item.unread ? themeCfg.dot : 'bg-gray-400'}`} />
@@ -334,8 +334,8 @@ export const Header: React.FC = () => {
                             <span className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">{item.title}</span>
                             <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0">{item.time}</span>
                           </div>
-                          <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 line-clamp-2">{item.desc}</p>
-                          <span className="inline-block mt-1.5 text-xs font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-[#121418] text-gray-900 dark:text-gray-200 shadow-2xs dark:border dark:border-white/[0.08]">
+                          <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5 line-clamp-2">{item.desc}</p>
+                          <span className="inline-block mt-1.5 text-xs font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-[#373E4C] text-gray-900 dark:text-gray-100 shadow-2xs dark:border dark:border-white/[0.10]">
                             Jump to {item.itemLabel} →
                           </span>
                         </div>

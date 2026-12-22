@@ -203,18 +203,18 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         }}
         className={`inline-flex items-center justify-between w-full border transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer select-none focus:outline-none ${radiusCls} ${sizeCls} ${
           disabled
-            ? 'bg-gray-100 border-gray-300 text-gray-500 cursor-not-allowed'
+            ? 'bg-gray-100 dark:bg-[#1E222B] border-gray-300 dark:border-white/[0.10] text-gray-500 dark:text-gray-500 cursor-not-allowed'
             : open
-            ? 'bg-white border-primary-500 ring-2 ring-primary-500/15 text-gray-900'
-            : 'bg-white border-gray-300 hover:border-gray-400 text-gray-800'
+            ? 'bg-white dark:bg-[#1E222B] border-primary-500 ring-2 ring-primary-500/15 text-gray-900 dark:text-white'
+            : 'bg-white dark:bg-[#181B21] border-gray-300 dark:border-white/[0.14] hover:border-gray-400 dark:hover:border-white/25 text-gray-800 dark:text-gray-200'
         } font-medium ${triggerClassName}`}
       >
-        <span className={`truncate ${!selectedOption ? 'text-gray-500' : ''}`}>
+        <span className={`truncate ${!selectedOption ? 'text-gray-500 dark:text-gray-400' : ''}`}>
           {selectedOption ? selectedOption.label : placeholder}
         </span>
         <ChevronDown
           className={`w-3.5 h-3.5 shrink-0 transition-transform duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
-            open ? 'rotate-180 text-primary-600' : 'text-gray-500'
+            open ? 'rotate-180 text-primary-600' : 'text-gray-500 dark:text-gray-400'
           }`}
         />
       </button>
@@ -235,12 +235,12 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
             }}
             className={`${
               coords.openUp ? 'animate-ui-pop-up' : 'animate-ui-pop'
-            } flex flex-col bg-white/95 backdrop-blur-sm rounded-xl border border-gray-300 shadow-[0_16px_38px_-10px_rgba(15,23,42,0.16)] z-[9999] overflow-hidden ${menuClassName}`}
+            } flex flex-col bg-white/95 dark:bg-[#252A34]/95 backdrop-blur-md rounded-xl border border-gray-300 dark:border-white/[0.14] shadow-[0_16px_38px_-10px_rgba(15,23,42,0.16)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_22px_48px_-12px_rgba(0,0,0,0.72)] z-[9999] overflow-hidden ${menuClassName}`}
           >
             {isSearchable && (
-              <div className="p-1.5 border-b border-gray-200 bg-white/95 shrink-0">
+              <div className="p-1.5 border-b border-gray-200 dark:border-white/[0.10] bg-white/95 dark:bg-[#252A34] shrink-0">
                 <div className="relative flex items-center">
-                  <Search className="w-3.5 h-3.5 text-gray-500 absolute left-2.5 pointer-events-none" />
+                  <Search className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400 absolute left-2.5 pointer-events-none" />
                   <input
                     ref={searchInputRef}
                     type="text"
@@ -248,7 +248,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={searchPlaceholder}
                     aria-label={searchPlaceholder}
-                    className="w-full h-8 pl-8 pr-7 rounded-lg border border-gray-300 bg-gray-50/70 text-xs text-gray-800 placeholder:text-gray-500 focus:bg-white focus:outline-none focus:border-primary-500"
+                    className="w-full h-8 pl-8 pr-7 rounded-lg border border-gray-300 dark:border-white/[0.14] bg-gray-50/70 dark:bg-[#2E3440] text-xs text-gray-800 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:bg-white dark:focus:bg-[#373E4C] focus:outline-none focus:border-primary-500"
                   />
                   {searchQuery && (
                     <button
@@ -258,7 +258,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                         searchInputRef.current?.focus();
                       }}
                       aria-label="Hapus filter"
-                      className="absolute right-1.5 p-1 rounded text-gray-500 hover:text-gray-800 hover:bg-gray-100 cursor-pointer"
+                      className="absolute right-1.5 p-1 rounded text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#373E4C] cursor-pointer"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -269,7 +269,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
 
             <div className="p-1.5 overflow-y-auto space-y-0.5 flex-1">
               {filteredOptions.length === 0 ? (
-                <div className="px-3 py-4 text-center text-xs text-gray-500">
+                <div className="px-3 py-4 text-center text-xs text-gray-500 dark:text-gray-400">
                   {emptyText}
                 </div>
               ) : (
@@ -285,14 +285,14 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                           role="option"
                           aria-disabled="true"
                           aria-selected={false}
-                          className="w-full px-2.5 py-2 rounded-lg bg-gray-50 border border-gray-200/90 flex items-start justify-between gap-2.5 text-xs"
+                          className="w-full px-2.5 py-2 rounded-lg bg-gray-50 dark:bg-[#2E3440] border border-gray-200/90 dark:border-white/[0.10] flex items-start justify-between gap-2.5 text-xs"
                         >
                           <div className="flex items-start gap-2 min-w-0">
-                            <Lock className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                            <Lock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                             <div className="min-w-0 space-y-0.5">
-                              <div className="font-semibold text-gray-700 truncate">{opt.label}</div>
+                              <div className="font-semibold text-gray-700 dark:text-gray-200 truncate">{opt.label}</div>
                               {opt.disabledReason && (
-                                <div className="text-[11px] text-gray-600 leading-snug">
+                                <div className="text-[11px] text-gray-600 dark:text-gray-400 leading-snug">
                                   {opt.disabledReason}
                                 </div>
                               )}
@@ -306,7 +306,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                                 playUiMotionSound('success');
                                 opt.onClearBlocker?.();
                               }}
-                              className="px-2 py-1 rounded-md bg-white hover:bg-primary-50 text-primary-700 border border-primary-300 text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150"
+                              className="px-2 py-1 rounded-md bg-white dark:bg-[#373E4C] hover:bg-primary-50 dark:hover:bg-[#ee2e65]/20 text-primary-700 dark:text-[#fbc2d4] border border-primary-300 dark:border-[#ee2e65]/40 text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150"
                             >
                               {opt.clearBlockerLabel || 'Buka blokir'}
                             </button>
@@ -343,17 +343,17 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                       }}
                       className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-between gap-2 transition-colors duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer ${
                         isSelected
-                          ? 'bg-primary-50 text-primary-700'
-                          : 'text-gray-700 hover:bg-gray-50 hover:text-gray-950'
+                          ? 'bg-primary-50 dark:bg-[#ee2e65]/20 text-primary-700 dark:text-[#fbc2d4]'
+                          : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#2E3440] hover:text-gray-950 dark:hover:text-white'
                       }`}
                     >
                       <span className="truncate">{opt.label}</span>
                       <div className="flex items-center gap-1.5 shrink-0">
                         {opt.meta && (
-                          <span className="text-[10px] font-medium text-gray-500">{opt.meta}</span>
+                          <span className="text-[10px] font-medium text-gray-500 dark:text-gray-400">{opt.meta}</span>
                         )}
                         {isSelected && (
-                          <Check className="w-3.5 h-3.5 text-primary-600 shrink-0 animate-ui-check" />
+                          <Check className="w-3.5 h-3.5 text-primary-600 dark:text-[#f45d8e] shrink-0 animate-ui-check" />
                         )}
                       </div>
                     </button>

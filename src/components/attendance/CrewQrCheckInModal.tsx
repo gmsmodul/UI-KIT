@@ -561,11 +561,20 @@ export const CrewQrCheckInModal: React.FC = () => {
                       disabled={!crewName.trim() || isSubmitting || !scanGrant}
                       className={`${ACTION_BTN_PRIMARY} w-full`}
                     >
-                      {isSubmitting ? (
-                        <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                      ) : (
-                        <UserCheck className="w-4 h-4 shrink-0" />
-                      )}
+                      <span className="inline-grid place-items-center shrink-0">
+                        <Loader2
+                          aria-hidden={!isSubmitting}
+                          className={`[grid-area:1/1] w-4 h-4 animate-spin transition-opacity duration-150 ${
+                            isSubmitting ? 'opacity-100' : 'opacity-0 invisible'
+                          }`}
+                        />
+                        <UserCheck
+                          aria-hidden={isSubmitting}
+                          className={`[grid-area:1/1] w-4 h-4 transition-opacity duration-150 ${
+                            isSubmitting ? 'opacity-0 invisible' : 'opacity-100'
+                          }`}
+                        />
+                      </span>
                       <span>Konfirmasi Absen Sekarang</span>
                     </button>
                   </div>

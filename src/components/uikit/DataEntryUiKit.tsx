@@ -67,6 +67,13 @@ import {
   ACTION_BTN_DANGER_SOFT,
 } from '../../constants/buttonStyles';
 import { getScaleOptionAnalogousColors } from '../../data/examPositions';
+import {
+  ValidatedField,
+  ValidatedInput,
+  useValidationShake,
+  ValidationErrors,
+} from '../ui/ValidatedField';
+import { playUiMotionSound } from '../../utils/uiMotionSound';
 
 interface DataEntryUiKitProps {
   activeSubJump?: string;
@@ -77,6 +84,8 @@ export const DataEntryUiKit: React.FC<DataEntryUiKitProps> = ({ activeSubJump })
 
   // 3.1 Buttons
   const [btnLoading, setBtnLoading] = useState(false);
+  const [antiJumpLoading, setAntiJumpLoading] = useState(false);
+  const [antiJumpTab, setAntiJumpTab] = useState<'overview' | 'analytics' | 'settings'>('overview');
   const [activeBtnGroup, setActiveBtnGroup] = useState('Bulan Ini');
   const [activeBtnGroupV, setActiveBtnGroupV] = useState('2. Daftar Hadir Siswa');
   const [splitDropdownOpen, setSplitDropdownOpen] = useState(false);
@@ -138,6 +147,26 @@ export const DataEntryUiKit: React.FC<DataEntryUiKitProps> = ({ activeSubJump })
   const [currencyMask] = useState('Rp 1.250.000');
 
   // 3.6 Form Validation
+  const [fvForm, setFvForm] = useState({
+    courseName: 'Al',
+    instructorEmail: 'budi@kampus',
+    quota: '150',
+    department: '',
+    agreed: false,
+  });
+  const [fvSubmittedValid, setFvSubmittedValid] = useState(false);
+  const fvCourseRef = useRef<HTMLInputElement>(null);
+  const fvEmailRef = useRef<HTMLInputElement>(null);
+  const fvQuotaRef = useRef<HTMLInputElement>(null);
+  const {
+    errors: fvErrors,
+    shakeSeq: fvShakeSeq,
+    submittedOnce: fvSubmittedOnce,
+    triggerValidationErrors: triggerFvErrors,
+    clearFieldError: clearFvError,
+    resetValidation: resetFvValidation,
+  } = useValidationShake();
+
   const [liveEmail, setLiveEmail] = useState('designer@uikit.design');
   const isEmailValid = liveEmail.includes('@') && liveEmail.includes('.');
   const [serverChecking, setServerChecking] = useState(false);
@@ -415,6 +444,7 @@ export const DataEntryUiKit: React.FC<DataEntryUiKitProps> = ({ activeSubJump })
             { id: 'btn-sizes', label: 'Sizes' },
             { id: 'btn-disabled', label: 'Disabled State' },
             { id: 'btn-loader', label: 'Button Loader' },
+            { id: 'btn-no-jump', label: 'Anti-Jump Stable Buttons' },
             { id: 'btn-block', label: 'Block buttons' },
             { id: 'btn-group-h', label: 'Button Group Horizontal' },
             { id: 'btn-group-v', label: 'Button Group Vertical' },
@@ -747,6 +777,138 @@ export const DataEntryUiKit: React.FC<DataEntryUiKitProps> = ({ activeSubJump })
               >
                 <Loader2 className="w-4 h-4 animate-spin" />
               </button>
+            </div>
+          </UiDocSection>
+
+          <UiDocSection
+            id="btn-no-jump"
+            title="Anti-Jump Stable Buttons (Zero Layout Shift)"
+            description="Hindari tombol bergeser (jumping) saat teks/ikon berubah menjadi spinner, saat font-weight tab menebal ketika aktif, atau saat ketebalan border berubah. Gunakan inline-grid [grid-area:1/1] untuk mengunci dimensi kotak tombol serta .ui-tab-no-jump / font-semibold konstan."
+            classesHint=".ui-btn-no-jump | inline-grid place-items-center + [grid-area:1/1] | .ui-tab-no-jump"
+            codeSnippet={`/* 1. Async State Width Lock (No Jump) */
+<button className="ui-btn-no-jump px-4 py-2 rounded-lg bg-[#ee2e65] text-white font-semibold">
+  <span className={\`ui-btn-layer inline-flex items-center gap-1.5 \${loading ? 'opacity-100' : 'opacity-0 invisible'}\`}>
+    <Loader2 className="w-3.5 h-3.5 animate-spin" /> Menyimpan...
+  </span>
+  <span className={\`ui-btn-layer \${loading ? 'opacity-0 invisible' : 'opacity-100'}\`}>
+    Simpan
+  </span>
+</button>
+
+/* 2. Tab Font-Weight & Border Lock (No Jump) */
+<button data-label="Overview" className="ui-tab-no-jump px-3 py-1.5 border border-transparent ...">
+  Overview
+</button>`}
+          >
+            <div className="space-y-4 text-xs">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {/* Bad: Inline swap causes horizontal layout jump */}
+                <div className="rounded-xl border border-rose-200 bg-rose-50/35 p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-rose-800">Sebelum (Tombol Bergeser / Jump)</span>
+                    <span className="text-[10.5px] font-mono text-rose-600">flex swap</span>
+                  </div>
+                  <p className="text-[11px] text-gray-600 leading-relaxed">
+                    Saat teks &ldquo;Simpan&rdquo; bertukar menjadi &ldquo;Menyimpan data...&rdquo;, lebar tombol berubah sehingga tombol di sebelahnya ikut tergeser.
+                  </p>
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setAntiJumpLoading((v) => !v)}
+                      className="px-3.5 py-2 rounded-lg bg-gray-900 text-white font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      {antiJumpLoading && <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />}
+                      <span>{antiJumpLoading ? 'Menyimpan data...' : 'Simpan'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAntiJumpLoading((v) => !v)}
+                      className="px-3 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 font-semibold cursor-pointer"
+                    >
+                      Batal (Ikut Tergeser)
+                    </button>
+                  </div>
+                </div>
+
+                {/* Good: Grid layer stack keeps bounding box locked */}
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/35 p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-emerald-800">Sesudah (Anti-Jump · Lebar Terkunci)</span>
+                    <span className="text-[10.5px] font-mono text-emerald-700">.ui-btn-no-jump</span>
+                  </div>
+                  <p className="text-[11px] text-gray-600 leading-relaxed">
+                    Kedua state ditumpuk pada sel <code className="font-mono">[grid-area:1/1]</code> yang sama—tombol &ldquo;Batal&rdquo; diam sempurna di posisinya.
+                  </p>
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setAntiJumpLoading((v) => !v)}
+                      className="ui-btn-no-jump px-3.5 py-2 rounded-lg bg-[#ee2e65] hover:bg-[#d82256] text-white font-semibold cursor-pointer"
+                    >
+                      <span
+                        aria-hidden={!antiJumpLoading}
+                        className={`ui-btn-layer inline-flex items-center gap-1.5 whitespace-nowrap transition-opacity duration-150 ${
+                          antiJumpLoading ? 'opacity-100' : 'opacity-0 invisible'
+                        }`}
+                      >
+                        <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                        <span>Menyimpan data...</span>
+                      </span>
+                      <span
+                        aria-hidden={antiJumpLoading}
+                        className={`ui-btn-layer inline-flex items-center whitespace-nowrap transition-opacity duration-150 ${
+                          antiJumpLoading ? 'opacity-0 invisible' : 'opacity-100'
+                        }`}
+                      >
+                        Simpan
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAntiJumpLoading((v) => !v)}
+                      className="px-3 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 font-semibold hover:bg-gray-50 cursor-pointer"
+                    >
+                      Batal (Tetap Diam)
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Tab Weight & Border Stability */}
+              <div className="rounded-xl border border-gray-300 bg-gray-50/60 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <div className="font-semibold text-gray-900">Tab & Filter Weight-Lock (<code className="font-mono text-[11px]">.ui-tab-no-jump</code>)</div>
+                  <p className="text-[11px] text-gray-500">
+                    Mencadangkan lebar bold via <code className="font-mono">::after &#123; content: attr(data-label) &#125;</code> + ketebalan border konstan agar tab sebelahnya tidak bergeser 1–2px.
+                  </p>
+                </div>
+                <div className="inline-flex items-center gap-1 rounded-full bg-white border border-gray-300 p-1 shrink-0">
+                  {(
+                    [
+                      { id: 'overview', label: 'Overview' },
+                      { id: 'analytics', label: 'Analytics' },
+                      { id: 'settings', label: 'Settings' },
+                    ] as const
+                  ).map((t) => {
+                    const active = antiJumpTab === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        data-label={t.label}
+                        onClick={() => setAntiJumpTab(t.id)}
+                        className={`ui-tab-no-jump px-3 py-1 rounded-full border text-xs whitespace-nowrap cursor-pointer transition-colors ${
+                          active
+                            ? 'bg-gray-900 text-white border-gray-900 font-semibold'
+                            : 'bg-transparent text-gray-600 border-transparent font-normal hover:text-gray-900'
+                        }`}
+                      >
+                        {t.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </UiDocSection>
 
@@ -1625,7 +1787,9 @@ export const DataEntryUiKit: React.FC<DataEntryUiKitProps> = ({ activeSubJump })
       {isVisible('formvalidation') && (
         <UiDocPage
           title="Form Validation"
+          description="Sistem umpan balik validasi visual dengan border & ring semantik, pesan galat aksesibel, fokus otomatis ke kolom pertama yang salah, serta animasi getar halus (.animate-ui-shake) setiap kali data tidak valid dikirim."
           subLinks={[
+            { id: 'fv-submit', label: 'Submit Validation & Shake' },
             { id: 'fv-custom', label: 'Custom styles' },
             { id: 'fv-browser', label: 'Browser Default' },
             { id: 'fv-server', label: 'Server side' },
@@ -1633,6 +1797,314 @@ export const DataEntryUiKit: React.FC<DataEntryUiKitProps> = ({ activeSubJump })
             { id: 'fv-tooltips', label: 'Tooltips' },
           ]}
         >
+          <UiDocSection
+            id="fv-submit"
+            title="Submit Validation & Subtle Shake Feedback"
+            description="Klik 'Simpan & Validasi' untuk memicu validasi multi-field. Hanya kolom yang tidak valid yang bergetar halus (.animate-ui-shake 260ms ease-out), mendapat ring rose, ikon galat, dan pesan koreksi yang hilang otomatis saat diperbaiki."
+            classesHint="useValidationShake() | <ValidatedField> | <ValidatedInput> | .animate-ui-shake"
+            actions={
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFvForm({
+                      courseName: 'Al',
+                      instructorEmail: 'salah-format',
+                      quota: '150',
+                      department: '',
+                      agreed: false,
+                    });
+                    setFvSubmittedValid(false);
+                    resetFvValidation();
+                  }}
+                  className="px-2.5 py-1 rounded-full border border-gray-300 bg-white text-gray-700 font-semibold hover:bg-gray-50 cursor-pointer whitespace-nowrap"
+                >
+                  Isi Contoh Invalid
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFvForm({
+                      courseName: 'Kalkulus Lanjut III',
+                      instructorEmail: 'hendra.w@uikit.design',
+                      quota: '35',
+                      department: 'math',
+                      agreed: true,
+                    });
+                    setFvSubmittedValid(false);
+                    resetFvValidation();
+                  }}
+                  className="px-2.5 py-1 rounded-full border border-emerald-300 bg-emerald-50 text-emerald-800 font-semibold hover:bg-emerald-100 cursor-pointer whitespace-nowrap"
+                >
+                  Isi Data Valid
+                </button>
+              </div>
+            }
+            codeSnippet={`const { errors, shakeSeq, triggerValidationErrors, clearFieldError } = useValidationShake();
+
+const handleSubmit = (e: React.FormEvent) => {
+  e.preventDefault();
+  const nextErrors: ValidationErrors = {};
+  if (title.trim().length < 3) nextErrors.title = 'Minimal 3 karakter.';
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) nextErrors.email = 'Format email tidak valid.';
+  const invalidKeys = triggerValidationErrors(nextErrors); // increments shakeSeq per invalid field
+  if (invalidKeys.length > 0) return;
+};
+
+<ValidatedField fieldId="title" label="Judul Kelas" required error={errors.title} shakeSeq={shakeSeq.title}>
+  <ValidatedInput id="title" hasError={Boolean(errors.title)} value={title} onChange={...} />
+</ValidatedField>`}
+          >
+            <form
+              noValidate
+              onSubmit={(e) => {
+                e.preventDefault();
+                const nextErrors: ValidationErrors = {};
+                if (fvForm.courseName.trim().length < 3) {
+                  nextErrors.courseName = 'Nama modul minimal 3 karakter.';
+                }
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fvForm.instructorEmail.trim())) {
+                  nextErrors.instructorEmail = 'Masukkan alamat email yang valid (mis. nama@domain.com).';
+                }
+                const quotaNum = Number(fvForm.quota);
+                if (!fvForm.quota.trim() || Number.isNaN(quotaNum) || quotaNum < 5 || quotaNum > 100) {
+                  nextErrors.quota = 'Kuota peserta harus di antara 5 hingga 100.';
+                }
+                if (!fvForm.department) {
+                  nextErrors.department = 'Pilih jurusan terlebih dahulu.';
+                }
+                if (!fvForm.agreed) {
+                  nextErrors.agreed = 'Centang persetujuan kebijakan sebelum mengirim.';
+                }
+
+                const invalidKeys = triggerFvErrors(nextErrors);
+                if (invalidKeys.length > 0) {
+                  setFvSubmittedValid(false);
+                  playUiMotionSound('tick');
+                  const refLookup: Record<string, React.RefObject<HTMLInputElement | null>> = {
+                    courseName: fvCourseRef,
+                    instructorEmail: fvEmailRef,
+                    quota: fvQuotaRef,
+                  };
+                  refLookup[invalidKeys[0]]?.current?.focus();
+                  return;
+                }
+
+                setFvSubmittedValid(true);
+                playUiMotionSound('success');
+                triggerToast('Validasi Lolos', 'Semua data formulir valid dan siap disimpan.', 'success');
+              }}
+              className="max-w-lg space-y-4 text-xs"
+            >
+              {Object.values(fvErrors).filter(Boolean).length > 0 && (
+                <div
+                  role="alert"
+                  className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 animate-ui-slide-down"
+                >
+                  <div className="flex items-center gap-2 font-semibold">
+                    <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                    <span>
+                      {Object.values(fvErrors).filter(Boolean).length} field perlu diperbaiki sebelum submit
+                    </span>
+                  </div>
+                  <span className="text-[10.5px] font-mono text-rose-600 shrink-0">animate-ui-shake</span>
+                </div>
+              )}
+
+              {fvSubmittedValid && Object.values(fvErrors).filter(Boolean).length === 0 && (
+                <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold animate-ui-slide-down">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 animate-ui-check" />
+                  <span>Semua kolom tervalidasi — formulir siap dikirim ke server.</span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <ValidatedField
+                  fieldId="fv-submit-course"
+                  label="Nama Kelas / Modul"
+                  required
+                  error={fvErrors.courseName}
+                  valid={fvSubmittedOnce && !fvErrors.courseName && fvForm.courseName.trim().length >= 3}
+                  validMessage="Nama modul valid"
+                  shakeSeq={fvShakeSeq.courseName}
+                >
+                  <ValidatedInput
+                    ref={fvCourseRef}
+                    id="fv-submit-course"
+                    hasError={Boolean(fvErrors.courseName)}
+                    isValid={fvSubmittedOnce && !fvErrors.courseName && fvForm.courseName.trim().length >= 3}
+                    value={fvForm.courseName}
+                    onChange={(e) => {
+                      setFvForm((prev) => ({ ...prev, courseName: e.target.value }));
+                      clearFvError('courseName');
+                      setFvSubmittedValid(false);
+                    }}
+                    placeholder="Minimal 3 karakter..."
+                  />
+                </ValidatedField>
+
+                <ValidatedField
+                  fieldId="fv-submit-email"
+                  label="Email Pengajar"
+                  required
+                  error={fvErrors.instructorEmail}
+                  valid={
+                    fvSubmittedOnce &&
+                    !fvErrors.instructorEmail &&
+                    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fvForm.instructorEmail.trim())
+                  }
+                  validMessage="Format email valid"
+                  shakeSeq={fvShakeSeq.instructorEmail}
+                >
+                  <ValidatedInput
+                    ref={fvEmailRef}
+                    id="fv-submit-email"
+                    type="email"
+                    hasError={Boolean(fvErrors.instructorEmail)}
+                    isValid={
+                      fvSubmittedOnce &&
+                      !fvErrors.instructorEmail &&
+                      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fvForm.instructorEmail.trim())
+                    }
+                    value={fvForm.instructorEmail}
+                    onChange={(e) => {
+                      setFvForm((prev) => ({ ...prev, instructorEmail: e.target.value }));
+                      clearFvError('instructorEmail');
+                      setFvSubmittedValid(false);
+                    }}
+                    placeholder="pengajar@uikit.design"
+                  />
+                </ValidatedField>
+
+                <ValidatedField
+                  fieldId="fv-submit-quota"
+                  label="Kuota Peserta (5–100)"
+                  required
+                  error={fvErrors.quota}
+                  valid={
+                    fvSubmittedOnce &&
+                    !fvErrors.quota &&
+                    Number(fvForm.quota) >= 5 &&
+                    Number(fvForm.quota) <= 100
+                  }
+                  validMessage="Kuota sesuai batas"
+                  shakeSeq={fvShakeSeq.quota}
+                >
+                  <ValidatedInput
+                    ref={fvQuotaRef}
+                    id="fv-submit-quota"
+                    type="number"
+                    hasError={Boolean(fvErrors.quota)}
+                    isValid={
+                      fvSubmittedOnce &&
+                      !fvErrors.quota &&
+                      Number(fvForm.quota) >= 5 &&
+                      Number(fvForm.quota) <= 100
+                    }
+                    value={fvForm.quota}
+                    onChange={(e) => {
+                      setFvForm((prev) => ({ ...prev, quota: e.target.value }));
+                      clearFvError('quota');
+                      setFvSubmittedValid(false);
+                    }}
+                    placeholder="5 - 100"
+                  />
+                </ValidatedField>
+
+                <ValidatedField
+                  fieldId="fv-submit-dept"
+                  label="Jurusan / Bidang"
+                  required
+                  error={fvErrors.department}
+                  valid={fvSubmittedOnce && !fvErrors.department && Boolean(fvForm.department)}
+                  validMessage="Jurusan dipilih"
+                  shakeSeq={fvShakeSeq.department}
+                >
+                  <CustomSelect
+                    className="w-full"
+                    triggerClassName={
+                      fvErrors.department
+                        ? 'px-3 py-2 border-rose-500 bg-rose-50/35 ring-2 ring-rose-500/15'
+                        : fvSubmittedOnce && fvForm.department
+                        ? 'px-3 py-2 border-emerald-500 bg-emerald-50/20'
+                        : 'px-3 py-2 border-gray-300'
+                    }
+                    value={fvForm.department}
+                    onChange={(val) => {
+                      setFvForm((prev) => ({ ...prev, department: val }));
+                      clearFvError('department');
+                      setFvSubmittedValid(false);
+                    }}
+                    placeholder="Pilih jurusan..."
+                    ariaLabel="Jurusan wajib"
+                    options={[
+                      { value: 'math', label: 'Matematika & Sains' },
+                      { value: 'physics', label: 'Fisika Terapan' },
+                      { value: 'design', label: 'Desain Multimedia' },
+                    ]}
+                  />
+                </ValidatedField>
+              </div>
+
+              <ValidatedField
+                fieldId="fv-submit-agree"
+                label="Konfirmasi Kurikulum"
+                required
+                error={fvErrors.agreed}
+                shakeSeq={fvShakeSeq.agreed}
+              >
+                <label
+                  htmlFor="fv-submit-agree"
+                  className={`flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-colors ${
+                    fvErrors.agreed
+                      ? 'border-rose-400 bg-rose-50/40 text-rose-800'
+                      : fvForm.agreed
+                      ? 'border-emerald-300 bg-emerald-50/30 text-gray-800'
+                      : 'border-gray-300 bg-gray-50/60 text-gray-700'
+                  }`}
+                >
+                  <input
+                    id="fv-submit-agree"
+                    type="checkbox"
+                    checked={fvForm.agreed}
+                    onChange={(e) => {
+                      setFvForm((prev) => ({ ...prev, agreed: e.target.checked }));
+                      clearFvError('agreed');
+                      setFvSubmittedValid(false);
+                    }}
+                    className="w-4 h-4 rounded accent-[#ee2e65] shrink-0"
+                  />
+                  <span>Saya memastikan data jadwal &amp; kuota kelas sudah sesuai pedoman.</span>
+                </label>
+              </ValidatedField>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-200">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFvForm({
+                      courseName: '',
+                      instructorEmail: '',
+                      quota: '',
+                      department: '',
+                      agreed: false,
+                    });
+                    setFvSubmittedValid(false);
+                    resetFvValidation();
+                  }}
+                  className={ACTION_BTN_SECONDARY}
+                >
+                  <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+                  <span>Reset</span>
+                </button>
+                <button type="submit" className={ACTION_BTN_PRIMARY}>
+                  <Check className="w-4 h-4 shrink-0" />
+                  <span>Simpan &amp; Validasi</span>
+                </button>
+              </div>
+            </form>
+          </UiDocSection>
+
           <UiDocSection
             id="fv-custom"
             title="Custom styles"

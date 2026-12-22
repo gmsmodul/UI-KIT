@@ -312,10 +312,10 @@ export const MobileBottomNav: React.FC = () => {
               onClick={(e) => e.stopPropagation()}
               className={`${
                 menuClosing ? 'animate-menu-fold-down' : 'animate-menu-fold-up'
-              } pointer-events-auto w-[min(280px,100%)] max-h-[calc(100vh-92px)] bg-white dark:bg-[#15181E] rounded-[24px] shadow-[0_20px_48px_-12px_rgba(15,23,42,0.28)] dark:shadow-[0_24px_56px_-12px_rgba(0,0,0,0.75)] border border-black/[0.14] dark:border-white/[0.12] flex flex-col overflow-hidden`}
+              } pointer-events-auto w-[min(280px,100%)] max-h-[calc(100vh-92px)] bg-white dark:bg-[#252A34] rounded-[24px] shadow-[0_20px_48px_-12px_rgba(15,23,42,0.28)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_56px_-12px_rgba(0,0,0,0.78)] border border-black/[0.14] dark:border-white/[0.14] flex flex-col overflow-hidden`}
             >
               {/* Top UI KIT Brand Header */}
-              <div className="px-3.5 pt-3 pb-2.5 border-b border-black/[0.12] dark:border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
+              <div className="px-3.5 pt-3 pb-2.5 border-b border-black/[0.12] dark:border-white/[0.10] flex items-center justify-between gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => handleSelectCategory('utilities', 'Grid')}
@@ -344,12 +344,12 @@ export const MobileBottomNav: React.FC = () => {
                     className={`w-7 h-7 rounded-full flex items-center justify-center relative transition-colors cursor-pointer ${
                       menuSubview === 'updates'
                         ? 'bg-[#FEF1F5] dark:bg-[#ee2e65]/20 text-[#ee2e65]'
-                        : 'hover:bg-[#F4F5F8] dark:hover:bg-[#1B1E24] text-[#4B4E57] dark:text-gray-300'
+                        : 'hover:bg-[#F4F5F8] dark:hover:bg-[#2E3440] text-[#4B4E57] dark:text-gray-300'
                     }`}
                   >
                     <Bell className="w-3.5 h-3.5" />
                     {unreadUiUpdatesCount > 0 && (
-                      <span className="w-2 h-2 rounded-full bg-[#ee2e65] absolute top-1 right-1 ring-1 ring-white dark:ring-[#15181E]" />
+                      <span className="w-2 h-2 rounded-full bg-[#ee2e65] absolute top-1 right-1 ring-1 ring-white dark:ring-[#252A34]" />
                     )}
                   </button>
                   <button
@@ -387,7 +387,7 @@ export const MobileBottomNav: React.FC = () => {
                           className={`w-full flex items-center justify-between px-3 py-2 rounded-full text-left font-semibold transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer ${
                             isCurrent
                               ? 'bg-[#ee2e65] text-white shadow-[0_6px_16px_-6px_rgba(238,46,101,0.55)]'
-                              : 'text-[#1C1D21] dark:text-gray-200 hover:bg-[#F4F5F8] dark:hover:bg-[#1B1E24]'
+                              : 'text-[#1C1D21] dark:text-gray-200 hover:bg-[#F4F5F8] dark:hover:bg-[#2E3440]'
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
@@ -403,7 +403,7 @@ export const MobileBottomNav: React.FC = () => {
                             className={`min-w-[22px] h-[20px] px-1.5 rounded-full text-[10.5px] font-bold flex items-center justify-center shrink-0 tabular-nums ${
                               isCurrent
                                 ? 'bg-white text-[#ee2e65]'
-                                : 'bg-gray-100 dark:bg-[#1B1E24] text-gray-600 dark:text-gray-300'
+                                : 'bg-gray-100 dark:bg-[#2E3440] text-gray-600 dark:text-gray-200'
                             }`}
                           >
                             {group.items.length}
@@ -412,12 +412,12 @@ export const MobileBottomNav: React.FC = () => {
                       );
                     })}
 
-                    <div className="my-1 border-t border-black/[0.12] dark:border-white/[0.08] mx-2" />
+                    <div className="my-1 border-t border-black/[0.12] dark:border-white/[0.10] mx-2" />
                     <button
                       type="button"
                       data-drawer-item="true"
                       onClick={() => setMenuSubview('updates')}
-                      className="w-full flex items-center justify-between px-3 py-2 rounded-full text-left text-[#1C1D21] dark:text-gray-200 hover:bg-[#F4F5F8] dark:hover:bg-[#1B1E24] font-semibold transition-all duration-200 cursor-pointer"
+                      className="w-full flex items-center justify-between px-3 py-2 rounded-full text-left text-[#1C1D21] dark:text-gray-200 hover:bg-[#F4F5F8] dark:hover:bg-[#2E3440] font-semibold transition-all duration-200 cursor-pointer"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <Bell className="w-4 h-4 shrink-0 text-[#1C1D21] dark:text-gray-300 stroke-[1.8px]" />
@@ -470,8 +470,8 @@ export const MobileBottomNav: React.FC = () => {
                           }}
                           className={`w-full text-left p-3 rounded-2xl border transition-all flex items-start gap-2.5 cursor-pointer ${
                             item.unread
-                              ? `${theme.bg} dark:bg-[#1B1E24] border-black/[0.12] dark:border-white/[0.10]`
-                              : 'bg-[#FAFBFD] dark:bg-[#121418] border-black/[0.12] dark:border-white/[0.08] hover:bg-gray-100/70 dark:hover:bg-[#1B1E24]'
+                              ? `${theme.bg} dark:bg-[#2E3440] border-black/[0.12] dark:border-white/[0.12]`
+                              : 'bg-[#FAFBFD] dark:bg-[#1E222B]/85 border-black/[0.12] dark:border-white/[0.08] hover:bg-gray-100/70 dark:hover:bg-[#2E3440]'
                           }`}
                         >
                           <span
@@ -509,7 +509,7 @@ export const MobileBottomNav: React.FC = () => {
         <nav
           ref={pillBarRef}
           aria-label="UI KIT mobile navigation"
-          className="relative flex-1 bg-white/95 dark:bg-[#15181E]/95 backdrop-blur-md rounded-full p-1 shadow-[0_10px_28px_-8px_rgba(15,23,42,0.18)] dark:shadow-[0_14px_36px_-8px_rgba(0,0,0,0.75)] border border-black/[0.14] dark:border-white/[0.12] flex items-center justify-between"
+          className="relative flex-1 bg-white/95 dark:bg-[#222731]/95 backdrop-blur-md rounded-full p-1 shadow-[0_10px_28px_-8px_rgba(15,23,42,0.18)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_38px_-8px_rgba(0,0,0,0.78)] border border-black/[0.14] dark:border-white/[0.14] flex items-center justify-between"
         >
           {/* Gliding Brand-Primary Active Pill */}
           <span
@@ -548,7 +548,7 @@ export const MobileBottomNav: React.FC = () => {
                   {slot.dot && (
                     <span
                       className={`w-2 h-2 rounded-full absolute -top-0.5 -right-1 ring-[1.5px] ${
-                        isActive ? 'bg-white ring-[#ee2e65]' : 'bg-[#ee2e65] ring-white dark:ring-[#15181E]'
+                        isActive ? 'bg-white ring-[#ee2e65]' : 'bg-[#ee2e65] ring-white dark:ring-[#222731]'
                       }`}
                     />
                   )}
@@ -589,10 +589,10 @@ export const MobileBottomNav: React.FC = () => {
             closeMenuSmoothly();
             setIsUiMobileSearchOpen(true);
           }}
-          className={`w-12 h-12 shrink-0 rounded-full backdrop-blur-md shadow-[0_10px_28px_-8px_rgba(15,23,42,0.18)] dark:shadow-[0_14px_36px_-8px_rgba(0,0,0,0.75)] border flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer ${
+          className={`w-12 h-12 shrink-0 rounded-full backdrop-blur-md shadow-[0_10px_28px_-8px_rgba(15,23,42,0.18)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_38px_-8px_rgba(0,0,0,0.78)] border flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer ${
             isUiMobileSearchOpen
               ? 'bg-[#ee2e65] text-white border-[#ee2e65]'
-              : 'bg-white/95 dark:bg-[#15181E]/95 text-[#1C1D21] dark:text-gray-200 border-black/[0.14] dark:border-white/[0.12] hover:text-[#ee2e65]'
+              : 'bg-white/95 dark:bg-[#222731]/95 text-[#1C1D21] dark:text-gray-200 border-black/[0.14] dark:border-white/[0.14] hover:text-[#ee2e65]'
           }`}
         >
           <Search className="w-[18px] h-[18px] stroke-[2px]" />
@@ -609,7 +609,7 @@ export const MobileBottomNav: React.FC = () => {
           <div
             ref={setSearchSheetEl}
             {...searchGestureProps}
-            className="w-full bg-white dark:bg-[#121418] rounded-t-[28px] p-5 pb-[calc(1.75rem+env(safe-area-inset-bottom,0px))] space-y-4 shadow-2xl border-t border-transparent dark:border-white/[0.10] max-h-[82vh] flex flex-col animate-bottom-sheet"
+            className="w-full bg-white dark:bg-[#252A34] rounded-t-[28px] p-5 pb-[calc(1.75rem+env(safe-area-inset-bottom,0px))] space-y-4 shadow-2xl dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_-20px_54px_-12px_rgba(0,0,0,0.78)] border-t border-transparent dark:border-white/[0.14] max-h-[82vh] flex flex-col animate-bottom-sheet"
           >
             <div
               data-sheet-handle="true"
@@ -619,7 +619,7 @@ export const MobileBottomNav: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <div className="flex-1 flex items-center gap-2.5 bg-[#F4F5F8] dark:bg-[#1B1E24] rounded-full px-4 py-2.5 border border-black/[0.14] dark:border-white/[0.12] focus-within:border-[#ee2e65] focus-within:bg-white dark:focus-within:bg-[#181B21] transition-colors">
+              <div className="flex-1 flex items-center gap-2.5 bg-[#F4F5F8] dark:bg-[#2E3440] rounded-full px-4 py-2.5 border border-black/[0.14] dark:border-white/[0.14] focus-within:border-[#ee2e65] focus-within:bg-white dark:focus-within:bg-[#373E4C] transition-colors">
                 <Search className="w-4 h-4 text-[#646772] dark:text-gray-400 shrink-0" />
                 <input
                   ref={searchInputRef}
@@ -628,7 +628,7 @@ export const MobileBottomNav: React.FC = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari kategori, komponen, atau token UI..."
-                  className="w-full bg-transparent text-base sm:text-[13.5px] text-[#1C1D21] dark:text-gray-100 placeholder:text-[#646772] dark:placeholder:text-gray-500 outline-none"
+                  className="w-full bg-transparent text-base sm:text-[13.5px] text-[#1C1D21] dark:text-gray-100 placeholder:text-[#646772] dark:placeholder:text-gray-400 outline-none"
                 />
                 {searchQuery && (
                   <button
@@ -644,7 +644,7 @@ export const MobileBottomNav: React.FC = () => {
                 type="button"
                 aria-label="Close search"
                 onClick={animateCloseSearch}
-                className="w-9 h-9 rounded-full hover:bg-[#F4F5F8] dark:hover:bg-[#1B1E24] flex items-center justify-center text-[#5A5D67] dark:text-gray-400 shrink-0 cursor-pointer"
+                className="w-9 h-9 rounded-full hover:bg-[#F4F5F8] dark:hover:bg-[#373E4C] flex items-center justify-center text-[#5A5D67] dark:text-gray-300 shrink-0 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -673,7 +673,7 @@ export const MobileBottomNav: React.FC = () => {
                     </div>
 
                     {recentSearches.length === 0 ? (
-                      <div className="px-3.5 py-2.5 rounded-2xl bg-[#FAFBFD] dark:bg-[#1B1E24] border border-dashed border-black/[0.12] dark:border-white/[0.10] text-[12px] text-[#646772] dark:text-gray-400">
+                      <div className="px-3.5 py-2.5 rounded-2xl bg-[#FAFBFD] dark:bg-[#2E3440] border border-dashed border-black/[0.12] dark:border-white/[0.12] text-[12px] text-[#646772] dark:text-gray-300">
                         Belum ada riwayat pencarian. Pilih saran atau kategori di bawah.
                       </div>
                     ) : (
@@ -681,7 +681,7 @@ export const MobileBottomNav: React.FC = () => {
                         {recentSearches.map((rec) => (
                           <div
                             key={rec.id}
-                            className="flex items-center justify-between gap-1.5 rounded-2xl bg-[#FAFBFD] dark:bg-[#1B1E24] border border-black/[0.10] dark:border-white/[0.08] pr-1.5"
+                            className="flex items-center justify-between gap-1.5 rounded-2xl bg-[#FAFBFD] dark:bg-[#2E3440] border border-black/[0.10] dark:border-white/[0.10] pr-1.5"
                           >
                             <button
                               type="button"

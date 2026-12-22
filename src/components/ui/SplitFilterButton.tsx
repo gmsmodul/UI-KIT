@@ -135,8 +135,8 @@ export const SplitFilterButton: React.FC<SplitFilterButtonProps> = ({
           left: 'bg-[#FEF1F5] hover:bg-[#FDE0E9] text-[#9D113C]',
           right: 'bg-[#FDE6EE] hover:bg-[#FAD6E3] text-[#9D113C] border-l border-[#FBC2D4]',
           activeBadge: 'bg-[#9D113C] text-white',
-          menuActive: 'bg-[#FEF1F5] text-[#9D113C] font-semibold',
-          menuCheck: 'text-[#ee2e65]',
+          menuActive: 'bg-[#FEF1F5] dark:bg-[#ee2e65]/20 text-[#9D113C] dark:text-[#fbc2d4] font-semibold',
+          menuCheck: 'text-[#ee2e65] dark:text-[#f45d8e]',
         }
       : variant === 'surface'
       ? {
@@ -144,16 +144,16 @@ export const SplitFilterButton: React.FC<SplitFilterButtonProps> = ({
           left: 'bg-[#EFEFFE] hover:bg-[#E2E0FC] text-[#3F3B99]',
           right: 'bg-[#E5E3FC] hover:bg-[#D7D4FA] text-[#3F3B99] border-l border-[#C9C6FA]',
           activeBadge: 'bg-[#3F3B99] text-white',
-          menuActive: 'bg-[#EFEFFE] text-[#3F3B99] font-semibold',
-          menuCheck: 'text-[#3F3B99]',
+          menuActive: 'bg-[#EFEFFE] dark:bg-[#6852EC]/25 text-[#3F3B99] dark:text-[#c7c2ff] font-semibold',
+          menuCheck: 'text-[#3F3B99] dark:text-[#a59eff]',
         }
       : {
           wrapper: 'border-[#ee2e65] bg-[#ee2e65] shadow-xs',
           left: 'bg-[#ee2e65] hover:bg-[#d82256] text-white',
           right: 'bg-[#dc265b] hover:bg-[#c81e50] text-white border-l border-white/20',
           activeBadge: 'bg-white/20 text-white',
-          menuActive: 'bg-[#FEF1F5] text-[#9D113C] font-semibold',
-          menuCheck: 'text-[#ee2e65]',
+          menuActive: 'bg-[#FEF1F5] dark:bg-[#ee2e65]/20 text-[#9D113C] dark:text-[#fbc2d4] font-semibold',
+          menuCheck: 'text-[#ee2e65] dark:text-[#f45d8e]',
         };
 
   return (
@@ -230,7 +230,7 @@ export const SplitFilterButton: React.FC<SplitFilterButtonProps> = ({
             }}
             className={`${
               coords.openUp ? 'animate-ui-pop-up' : 'animate-ui-pop'
-            } bg-white/95 backdrop-blur-sm rounded-2xl border border-black/[0.14] shadow-[0_16px_38px_-10px_rgba(15,23,42,0.18)] p-1.5 z-[9999] max-h-64 overflow-y-auto space-y-0.5`}
+            } bg-white/95 dark:bg-[#252A34]/95 backdrop-blur-md rounded-2xl border border-black/[0.14] dark:border-white/[0.14] shadow-[0_16px_38px_-10px_rgba(15,23,42,0.18)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_22px_48px_-12px_rgba(0,0,0,0.72)] p-1.5 z-[9999] max-h-64 overflow-y-auto space-y-0.5`}
           >
             {options.map((opt) => {
               const isSelected = opt.value === value;
@@ -248,7 +248,7 @@ export const SplitFilterButton: React.FC<SplitFilterButtonProps> = ({
                   className={`w-full text-left px-3 py-2 rounded-xl text-[12.5px] flex items-center justify-between gap-2.5 transition-all duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer ${
                     isSelected
                       ? styles.menuActive
-                      : 'text-[#1C1D21] hover:bg-[#F4F5F8] font-medium'
+                      : 'text-[#1C1D21] dark:text-gray-200 hover:bg-[#F4F5F8] dark:hover:bg-[#2E3440] font-medium'
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
@@ -260,7 +260,7 @@ export const SplitFilterButton: React.FC<SplitFilterButtonProps> = ({
                             ? variant === 'dark'
                               ? 'bg-white/20 text-white'
                               : 'bg-[#9D113C] text-white'
-                            : opt.badgeClassName || 'bg-[#F4F5F8] text-[#1C1D21]'
+                            : opt.badgeClassName || 'bg-[#F4F5F8] dark:bg-[#2E3440] text-[#1C1D21] dark:text-gray-200'
                         }`}
                       >
                         {opt.badge}

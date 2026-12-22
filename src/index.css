@@ -1079,6 +1079,83 @@ body:has([data-modal-sheet-backdrop="true"]:not([data-closing="true"])) .app-she
   animation: ui-check 200ms var(--ease-out);
 }
 
+/* Anti-Jump Button & Tab Layout-Lock Utilities */
+.ui-btn-no-jump {
+  display: inline-grid;
+  place-items: center;
+  overflow-anchor: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-btn-no-jump > .ui-btn-layer {
+  grid-area: 1 / 1;
+}
+
+.ui-tab-no-jump {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-tab-no-jump::after {
+  content: attr(data-label);
+  height: 0;
+  visibility: hidden;
+  overflow: hidden;
+  user-select: none;
+  pointer-events: none;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   18 Visual UX Optical & Typographic Utility Primitives
+   ========================================================================== */
+.ui-optical-play {
+  translate: 1.5px 0;
+}
+
+.ui-concentric-outer {
+  --ui-outer-radius: 20px;
+  --ui-inner-gap: 8px;
+  border-radius: var(--ui-outer-radius);
+  padding: var(--ui-inner-gap);
+}
+
+.ui-concentric-inner {
+  border-radius: max(4px, calc(var(--ui-outer-radius, 20px) - var(--ui-inner-gap, 8px)));
+}
+
+.ui-text-balance {
+  text-wrap: balance;
+}
+
+.ui-optical-kern {
+  font-kerning: normal;
+  font-feature-settings: "kern" 1;
+  letter-spacing: -0.02em;
+}
+
+.ui-hanging-quote {
+  hanging-punctuation: first allow-end;
+  text-indent: -0.45em;
+}
+
+.ui-photo-scrim {
+  background: linear-gradient(
+    to top,
+    rgba(12, 14, 18, 0.84) 0%,
+    rgba(12, 14, 18, 0.36) 52%,
+    rgba(12, 14, 18, 0) 100%
+  );
+}
+
+.ui-focal-portrait {
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-ui-fade,
   .animate-ui-fade-out,
@@ -1160,9 +1237,11 @@ body:has([data-modal-sheet-backdrop="true"]:not([data-closing="true"])) .app-she
 }
 
 /* ==========================================================================
-   Obsidian Dark Theme Layer (Base #121418 / Elevated #15181E & #1B1E24)
-   Applies across UI KIT showcases and modals while preserving explicit dark:*
-   classes and [data-dark-preserve="true"] swatch/stage blocks.
+   Obsidian Dark Theme Layer (Apple Elevated Dark Mode Hierarchy)
+   L0 Backdrop: #0B0D10 -> Canvas: #121418 -> L1 Base Card: #15181E
+   L3 Elevated Overlay (Modals, Sheets, Drawers, Popovers): #252A34
+   L4 Nested Controls inside Elevated Overlays: #2E3440 / #373E4C
+   Preserves explicit dark:* classes and [data-dark-preserve="true"] blocks.
    ========================================================================== */
 .dark body {
   background-color: #0b0d10;
@@ -1170,10 +1249,11 @@ body:has([data-modal-sheet-backdrop="true"]:not([data-closing="true"])) .app-she
 }
 
 .dark body:has([data-modal-sheet-backdrop="true"]:not([data-closing="true"])) .app-shell-container {
-  filter: brightness(0.88);
+  filter: brightness(0.84);
 }
 
-.dark :is(.ui-kit-root, [data-modal-sheet-backdrop="true"]) :is(
+/* Base UI KIT cards & surfaces (#15181E -> #181B21 -> #1E222B) */
+.dark .ui-kit-root :is(
   .bg-white,
   .bg-white\/95,
   .bg-white\/90,
@@ -1183,7 +1263,7 @@ body:has([data-modal-sheet-backdrop="true"]:not([data-closing="true"])) .app-she
   background-color: #15181e;
 }
 
-.dark :is(.ui-kit-root, [data-modal-sheet-backdrop="true"]) :is(
+.dark .ui-kit-root :is(
   .bg-gray-50,
   .bg-gray-50\/70,
   .bg-gray-50\/80,
@@ -1195,7 +1275,7 @@ body:has([data-modal-sheet-backdrop="true"]:not([data-closing="true"])) .app-she
   background-color: #181b21;
 }
 
-.dark :is(.ui-kit-root, [data-modal-sheet-backdrop="true"]) :is(
+.dark .ui-kit-root :is(
   .bg-gray-100,
   .bg-gray-100\/80,
   .bg-gray-100\/90,
@@ -1205,9 +1285,124 @@ body:has([data-modal-sheet-backdrop="true"]:not([data-closing="true"])) .app-she
   .bg-slate-100,
   .bg-\[\#F4F5F8\]
 ):not([class*="dark:bg-"]):not([data-dark-preserve="true"]):not([data-dark-preserve="true"] *) {
-  background-color: #1b1e24;
+  background-color: #1e222b;
 }
 
+/* Floating Popups, Menus & Popovers inside .ui-kit-root — Elevated Foreground (#252A34) */
+.dark .ui-kit-root :is(
+  .animate-ui-pop,
+  .animate-ui-pop-up,
+  .animate-ui-pop-right,
+  .animate-ui-pop-left,
+  .animate-menu-fold-up
+):is(
+  .bg-white,
+  .bg-white\/95,
+  .bg-white\/90,
+  .bg-white\/80
+):not([class*="dark:bg-"]):not([data-dark-preserve="true"]):not([data-dark-preserve="true"] *) {
+  background-color: #252a34;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 22px 48px -12px rgba(0, 0, 0, 0.72);
+}
+
+.dark .ui-kit-root :is(
+  .animate-ui-pop,
+  .animate-ui-pop-up,
+  .animate-ui-pop-right,
+  .animate-ui-pop-left,
+  .animate-menu-fold-up
+) :is(
+  .bg-gray-50,
+  .bg-gray-50\/70,
+  .bg-gray-50\/80,
+  .bg-gray-50\/50,
+  .bg-slate-50,
+  .bg-\[\#FAFBFD\],
+  .bg-\[\#F8F9FC\]
+):not([class*="dark:bg-"]):not([data-dark-preserve="true"]):not([data-dark-preserve="true"] *) {
+  background-color: #2e3440;
+}
+
+.dark .ui-kit-root :is(
+  .animate-ui-pop,
+  .animate-ui-pop-up,
+  .animate-ui-pop-right,
+  .animate-ui-pop-left,
+  .animate-menu-fold-up
+) :is(
+  .bg-gray-100,
+  .bg-gray-100\/80,
+  .bg-gray-100\/90,
+  .bg-gray-100\/70,
+  .bg-slate-100,
+  .bg-\[\#F4F5F8\]
+):not([class*="dark:bg-"]):not([data-dark-preserve="true"]):not([data-dark-preserve="true"] *) {
+  background-color: #373e4c;
+}
+
+.dark .ui-kit-root :is(
+  .animate-ui-pop,
+  .animate-ui-pop-up,
+  .animate-ui-pop-right,
+  .animate-ui-pop-left,
+  .animate-menu-fold-up
+) :is(.hover\:bg-gray-50, .hover\:bg-gray-50\/80, .hover\:bg-gray-100, .hover\:bg-gray-100\/90, .hover\:bg-\[\#F4F5F8\]):hover:not([class*="dark:hover:"]):not([data-dark-preserve="true"]):not([data-dark-preserve="true"] *) {
+  background-color: #2e3440;
+}
+
+/* Modals, Bottom Sheets & Drawers ([data-modal-sheet-backdrop="true"]) — Brighter Elevated Surface (#252A34) */
+.dark [data-modal-sheet-backdrop="true"] {
+  background-color: rgba(4, 6, 10, 0.62);
+}
+
+.dark [data-modal-sheet-backdrop="true"] > :is(
+  .bg-white,
+  .bg-white\/95,
+  .bg-white\/90,
+  .bg-white\/80,
+  .bg-white\/70
+):not([class*="dark:bg-"]):not([data-dark-preserve="true"]):not([data-dark-preserve="true"] *) {
+  background-color: #252a34;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 28px 64px -14px rgba(0, 0, 0, 0.78);
+}
+
+.dark [data-modal-sheet-backdrop="true"] > * :is(
+  .bg-white,
+  .bg-white\/95,
+  .bg-white\/90,
+  .bg-white\/80,
+  .bg-white\/70,
+  .bg-gray-50,
+  .bg-gray-50\/70,
+  .bg-gray-50\/80,
+  .bg-gray-50\/50,
+  .bg-slate-50,
+  .bg-\[\#FAFBFD\],
+  .bg-\[\#F8F9FC\]
+):not([class*="dark:bg-"]):not([data-dark-preserve="true"]):not([data-dark-preserve="true"] *) {
+  background-color: #2e3440;
+}
+
+.dark [data-modal-sheet-backdrop="true"] :is(
+  .bg-gray-100,
+  .bg-gray-100\/80,
+  .bg-gray-100\/90,
+  .bg-gray-100\/70,
+  .bg-gray-200,
+  .bg-gray-200\/70,
+  .bg-slate-100,
+  .bg-\[\#F4F5F8\]
+):not([class*="dark:bg-"]):not([data-dark-preserve="true"]):not([data-dark-preserve="true"] *) {
+  background-color: #373e4c;
+}
+
+.dark [data-modal-sheet-backdrop="true"] [data-sheet-handle="true"] > div {
+  background-color: rgba(255, 255, 255, 0.28);
+}
+
+/* Brand Tinted Surfaces */
 .dark :is(.ui-kit-root, [data-modal-sheet-backdrop="true"]) :is(
   .bg-\[\#FEF1F5\],
   .bg-\[\#FEF1F5\]\/90,
@@ -1215,9 +1410,10 @@ body:has([data-modal-sheet-backdrop="true"]:not([data-closing="true"])) .app-she
   .bg-primary-50,
   .bg-primary-50\/60
 ):not([class*="dark:bg-"]):not([data-dark-preserve="true"]):not([data-dark-preserve="true"] *) {
-  background-color: rgba(238, 46, 101, 0.14);
+  background-color: rgba(238, 46, 101, 0.16);
 }
 
+/* Crisp Hairline Borders & Dividers */
 .dark :is(.ui-kit-root, [data-modal-sheet-backdrop="true"]) :is(
   .border-gray-100,
   .border-gray-200,
@@ -1231,7 +1427,7 @@ body:has([data-modal-sheet-backdrop="true"]:not([data-closing="true"])) .app-she
   .border-black\/\[0\.10\],
   .border-black\/\[0\.08\]
 ):not([class*="dark:border-"]):not([data-dark-preserve="true"]):not([data-dark-preserve="true"] *) {
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.11);
 }
 
 .dark :is(.ui-kit-root, [data-modal-sheet-backdrop="true"]) :is(
@@ -1239,9 +1435,10 @@ body:has([data-modal-sheet-backdrop="true"]:not([data-closing="true"])) .app-she
   .divide-gray-200,
   .divide-gray-300
 ):not([class*="dark:divide-"]):not([data-dark-preserve="true"]):not([data-dark-preserve="true"] *) > :not(:last-child) {
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.09);
 }
 
+/* Text Tokens */
 .dark :is(.ui-kit-root, [data-modal-sheet-backdrop="true"]) :is(
   .text-gray-950,
   .text-gray-900,
@@ -1279,6 +1476,7 @@ body:has([data-modal-sheet-backdrop="true"]:not([data-closing="true"])) .app-she
   color: #fbc2d4;
 }
 
+/* Form Controls: Base Cards vs Elevated Modals/Sheets */
 .dark .ui-kit-root :is(
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
   textarea,
@@ -1289,7 +1487,17 @@ body:has([data-modal-sheet-backdrop="true"]:not([data-closing="true"])) .app-she
   border-color: rgba(255, 255, 255, 0.14);
 }
 
-.dark .ui-kit-root :is(
+.dark [data-modal-sheet-backdrop="true"] :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  textarea,
+  select
+):not([class*="dark:bg-"]):not([data-dark-preserve="true"]):not([data-dark-preserve="true"] *) {
+  background-color: #2e3440;
+  color: #f3f4f6;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.dark :is(.ui-kit-root, [data-modal-sheet-backdrop="true"]) :is(
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
   textarea
 )::placeholder {
@@ -1300,7 +1508,11 @@ body:has([data-modal-sheet-backdrop="true"]:not([data-closing="true"])) .app-she
   background-color: #22262e;
 }
 
-.dark .ui-kit-root .hover\:text-gray-900:hover:not([class*="dark:hover:"]):not([data-dark-preserve="true"]):not([data-dark-preserve="true"] *) {
+.dark [data-modal-sheet-backdrop="true"] :is(.hover\:bg-gray-50, .hover\:bg-gray-50\/80, .hover\:bg-gray-100, .hover\:bg-gray-100\/90, .hover\:bg-\[\#F4F5F8\]):hover:not([class*="dark:hover:"]):not([data-dark-preserve="true"]):not([data-dark-preserve="true"] *) {
+  background-color: #373e4c;
+}
+
+.dark :is(.ui-kit-root, [data-modal-sheet-backdrop="true"]) .hover\:text-gray-900:hover:not([class*="dark:hover:"]):not([data-dark-preserve="true"]):not([data-dark-preserve="true"] *) {
   color: #ffffff;
 }
 

@@ -31,6 +31,7 @@ import { KanbanBoardUiKit } from './KanbanBoardUiKit';
 import { TimelineUiKit } from './TimelineUiKit';
 import { KpiCardUiKit } from './KpiCardUiKit';
 import { CardArticleUiKit } from './CardArticleUiKit';
+import { StatesUiKit } from './StatesUiKit';
 import { PASTEL_THEMES } from '../../constants/theme';
 import { ACTION_BTN_PRIMARY, ACTION_BTN_SECONDARY } from '../../constants/buttonStyles';
 import { playUiMotionSound } from '../../utils/uiMotionSound';
@@ -2607,10 +2608,24 @@ export const DataDisplayUiKit: React.FC<DataDisplayUiKitProps> = ({ activeSubJum
                       triggerToast('Publikasi Berhasil', 'Ujian telah diterbitkan ke kelas.', 'success');
                     }, 1100);
                   }}
-                  className="px-4 py-1.5 rounded-lg bg-primary-600 text-white font-semibold hover:bg-primary-700 disabled:opacity-75 inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-wait"
+                  className="px-4 py-1.5 rounded-lg bg-primary-600 text-white font-semibold hover:bg-primary-700 disabled:opacity-75 inline-grid place-items-center cursor-pointer disabled:cursor-wait transition-colors"
                 >
-                  {overlaySubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>{overlaySubmitting ? 'Menyimpan...' : 'Simpan & Terbitkan'}</span>
+                  <span
+                    aria-hidden={!overlaySubmitting}
+                    className={`[grid-area:1/1] inline-flex items-center gap-1.5 whitespace-nowrap transition-opacity duration-150 ${
+                      overlaySubmitting ? 'opacity-100' : 'opacity-0 invisible'
+                    }`}
+                  >
+                    <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                    <span>Menyimpan...</span>
+                  </span>
+                  <span
+                    className={`[grid-area:1/1] inline-flex items-center whitespace-nowrap transition-opacity duration-150 ${
+                      overlaySubmitting ? 'opacity-0 invisible' : 'opacity-100'
+                    }`}
+                  >
+                    Simpan & Terbitkan
+                  </span>
                 </button>
               </div>
             </div>
@@ -2718,45 +2733,7 @@ export const DataDisplayUiKit: React.FC<DataDisplayUiKitProps> = ({ activeSubJum
       )}
 
       {/* 2.16 STATES */}
-      {isVisible('states') && (
-        <UiDocPage
-          title="States"
-          subLinks={[
-            { id: 'st-verified', label: 'Verified State' },
-            { id: 'st-syncing', label: 'Syncing State' },
-            { id: 'st-readonly', label: 'Read-Only Lock State' },
-            { id: 'st-archived', label: 'Archived State' },
-          ]}
-        >
-          <UiDocSection id="st-verified" title="Verified State" classesHint="border-emerald-200 bg-emerald-50/60 text-emerald-900" codeSnippet={`<div className="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/60 flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> State: Terverifikasi</div>`}>
-            <div className="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/60 flex items-center gap-2.5 text-emerald-900 text-xs font-semibold max-w-xs">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>State: Terverifikasi</span>
-            </div>
-          </UiDocSection>
-
-          <UiDocSection id="st-syncing" title="Syncing State" classesHint="border-primary-200 bg-primary-50/60 text-primary-900" codeSnippet={`<div className="p-3.5 rounded-xl border border-primary-200 bg-primary-50/60 flex items-center gap-2.5"><RefreshCw className="w-4 h-4 text-primary-600 animate-spin" /> State: Sinkronisasi</div>`}>
-            <div className="p-3.5 rounded-xl border border-primary-200 bg-primary-50/60 flex items-center gap-2.5 text-primary-900 text-xs font-semibold max-w-xs">
-              <RefreshCw className="w-4 h-4 text-primary-600 animate-spin shrink-0" />
-              <span>State: Sinkronisasi</span>
-            </div>
-          </UiDocSection>
-
-          <UiDocSection id="st-readonly" title="Read-Only Lock State" classesHint="border-gray-300 bg-gray-50 text-gray-700" codeSnippet={`<div className="p-3.5 rounded-xl border border-gray-300 bg-gray-50 flex items-center gap-2.5"><Lock className="w-4 h-4 text-gray-500" /> State: Read-Only Lock</div>`}>
-            <div className="p-3.5 rounded-xl border border-gray-300 bg-gray-50 flex items-center gap-2.5 text-gray-700 text-xs font-semibold max-w-xs">
-              <Lock className="w-4 h-4 text-gray-500 shrink-0" />
-              <span>State: Read-Only Lock</span>
-            </div>
-          </UiDocSection>
-
-          <UiDocSection id="st-archived" title="Archived State" classesHint="border-amber-200 bg-amber-50/60 text-amber-900" codeSnippet={`<div className="p-3.5 rounded-xl border border-amber-200 bg-amber-50/60 flex items-center gap-2.5"><Archive className="w-4 h-4 text-amber-600" /> State: Diarsipkan</div>`}>
-            <div className="p-3.5 rounded-xl border border-amber-200 bg-amber-50/60 flex items-center gap-2.5 text-amber-900 text-xs font-semibold max-w-xs">
-              <Archive className="w-4 h-4 text-amber-600 shrink-0" />
-              <span>State: Diarsipkan</span>
-            </div>
-          </UiDocSection>
-        </UiDocPage>
-      )}
+      {isVisible('states') && <StatesUiKit />}
 
       {/* 2.17 CALLOUT */}
       {isVisible('callout') && (

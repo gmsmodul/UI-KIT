@@ -6,7 +6,6 @@ import {
   ChevronRight,
   ChevronDown,
   ChevronUp,
-  GripVertical,
   Menu,
   SlidersHorizontal,
   ExternalLink,
@@ -33,6 +32,8 @@ import { VerticalScrollTrack, VerticalScrollAccent } from '../ui/VerticalScrollT
 import { ElasticPullToRefresh } from '../ui/ElasticPullToRefresh';
 import { MotionUiKit } from './MotionUiKit';
 import { AppOptimizationUiKit } from './AppOptimizationUiKit';
+import { VisualUxTricksUiKit } from './VisualUxTricksUiKit';
+import { DraggableUiKit } from './DraggableUiKit';
 import { GanttChartUiKit } from './GanttChartUiKit';
 import { QuickAccessUiKit } from './QuickAccessUiKit';
 import { AppShellSidebarUiKit } from './AppShellSidebarUiKit';
@@ -112,13 +113,6 @@ export const OtherMultimediaUiKit: React.FC<OtherMultimediaUiKitProps> = ({ acti
   // 9. Behavioral States
   const [spyActiveSection, setSpyActiveSection] = useState('Bab 1');
   const [loadMoreCount, setLoadMoreCount] = useState(3);
-  const [draggableItems, setDraggableItems] = useState([
-    '01. Menyiapkan Slide Presentasi Kalkulus',
-    '02. Verifikasi Lembar Presensi Siswa',
-    '03. Terbitkan Rubrik Praktikum Fisika B',
-    '04. Publikasi Pengumuman Ujian Tengah Semester',
-  ]);
-  const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [scrollAccent, setScrollAccent] = useState<VerticalScrollAccent>('violet');
   const [scrollMatrixRows, setScrollMatrixRows] = useState(() =>
     [
@@ -151,14 +145,6 @@ export const OtherMultimediaUiKit: React.FC<OtherMultimediaUiKitProps> = ({ acti
   const isVisible = (itemKey: string) => {
     if (!activeSubJump) return true;
     return activeSubJump.toLowerCase().replace(/[^a-z0-9]/g, '') === itemKey.toLowerCase().replace(/[^a-z0-9]/g, '');
-  };
-
-  const handleMoveDraggable = (idx: number, dir: -1 | 1) => {
-    const targetIdx = idx + dir;
-    if (targetIdx < 0 || targetIdx >= draggableItems.length) return;
-    const copy = [...draggableItems];
-    [copy[idx], copy[targetIdx]] = [copy[targetIdx], copy[idx]];
-    setDraggableItems(copy);
   };
 
   const handleScrollSpyScroll = (e: React.UIEvent<HTMLDivElement>) => {
@@ -1379,6 +1365,10 @@ export const OtherMultimediaUiKit: React.FC<OtherMultimediaUiKitProps> = ({ acti
         <AppOptimizationUiKit />
       )}
 
+      {(category === 'all' || category === 'behavioral') && isVisible('visualuxpolish') && (
+        <VisualUxTricksUiKit />
+      )}
+
       {(category === 'all' || category === 'behavioral') && isVisible('scrollspy') && (
         <UiDocPage
           title="Scroll Spy"
@@ -1461,57 +1451,7 @@ export const OtherMultimediaUiKit: React.FC<OtherMultimediaUiKitProps> = ({ acti
       )}
 
       {(category === 'all' || category === 'behavioral') && isVisible('draggable') && (
-        <UiDocPage
-          title="Draggable"
-        >
-          <UiDocSection
-            title="Sortable Drag & Drop List"
-            description="Seret item atau klik tombol panah untuk menukar urutan agenda."
-            classesHint="draggable / onDragStart / onDrop / cursor-grab"
-            codeSnippet={`<div draggable onDragStart={() => setDragIdx(idx)} onDrop={handleDrop} className="cursor-grab">\n  {item}\n</div>`}
-          >
-            <div className="max-w-lg space-y-2 text-xs">
-              {draggableItems.map((item, idx) => (
-                <div
-                  key={item}
-                  draggable
-                  onDragStart={() => setDragIdx(idx)}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={() => {
-                    if (dragIdx === null || dragIdx === idx) return;
-                    const copy = [...draggableItems];
-                    const [moved] = copy.splice(dragIdx, 1);
-                    copy.splice(idx, 0, moved);
-                    setDraggableItems(copy);
-                    setDragIdx(null);
-                  }}
-                  className="p-2.5 bg-gray-50 rounded-lg border border-gray-300 flex items-center justify-between font-medium text-gray-800 cursor-grab hover:-translate-y-0.5 hover:shadow-xs transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
-                >
-                  <div className="flex items-center gap-2 truncate">
-                    <GripVertical className="w-4 h-4 text-gray-500 shrink-0" />
-                    <span className="truncate">{item}</span>
-                  </div>
-                  <div className="flex items-center gap-1 shrink-0">
-                    <button
-                      disabled={idx === 0}
-                      onClick={() => handleMoveDraggable(idx, -1)}
-                      className="px-1.5 py-0.5 rounded border border-gray-300 bg-white disabled:opacity-40 text-[10px] cursor-pointer"
-                    >
-                      ▲
-                    </button>
-                    <button
-                      disabled={idx === draggableItems.length - 1}
-                      onClick={() => handleMoveDraggable(idx, 1)}
-                      className="px-1.5 py-0.5 rounded border border-gray-300 bg-white disabled:opacity-40 text-[10px] cursor-pointer"
-                    >
-                      ▼
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </UiDocSection>
-        </UiDocPage>
+        <DraggableUiKit />
       )}
 
       {(category === 'all' || category === 'behavioral') && isVisible('scrollablecontent') && (
@@ -1547,9 +1487,9 @@ export const OtherMultimediaUiKit: React.FC<OtherMultimediaUiKitProps> = ({ acti
                     key={opt.id}
                     type="button"
                     onClick={() => setScrollAccent(opt.id)}
-                    className={`px-2.5 py-1 rounded-full font-medium transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-full font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                       scrollAccent === opt.id
-                        ? 'bg-white text-gray-900 shadow-2xs font-semibold'
+                        ? 'bg-white text-gray-900 shadow-2xs'
                         : 'text-gray-500 hover:text-gray-800'
                     }`}
                   >

@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -126,26 +127,18 @@ const PRIORITY_STYLES: Record<TaskPriority, { text: string; bg: string; label: s
   Low: { text: 'text-gray-700', bg: 'bg-gray-100 border border-gray-300', label: 'Low' },
 };
 
-const KANBAN_CODE_SNIPPET = `<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5">
-  {columns.map(col => (
-    <div
-      key={col.id}
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={() => moveTask(draggedId, col.id)}
-      className="rounded-2xl border border-gray-300 bg-[#FAFBFD] p-3 flex flex-col gap-2.5"
-    >
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-gray-900">{col.title}</span>
-        <span className="text-[11px] font-semibold text-gray-600 tabular-nums">{col.tasks.length}</span>
-      </div>
-      {col.tasks.map(task => (
-        <article draggable key={task.id} className="rounded-xl border border-gray-300 bg-white p-3">
-          <div className="text-xs font-semibold text-gray-900">{task.title}</div>
-        </article>
-      ))}
-    </div>
-  ))}
-</div>`;
+const KANBAN_CODE_SNIPPET = `/* Tilt & Lift (#5) + Make Room (#4) Kanban Cards */
+<motion.article
+  layout
+  transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+  onPointerDown={(e) => startCardPointerDrag(e, task.id)}
+  className="rounded-xl border border-gray-300 bg-white p-3 cursor-grab"
+>
+  {task.title}
+</motion.article>
+
+/* Portal Floating Card with Lift + Velocity Tilt */
+<article style={{ transform: \`scale(1.04) rotate(\${tilt}deg)\` }} />`;
 
 const SWIMLANE_CODE_SNIPPET = `<div className="space-y-3">
   {lanes.map(lane => (
@@ -163,6 +156,13 @@ export const KanbanBoardUiKit: React.FC = () => {
   const [tasks, setTasks] = useState<KanbanTask[]>(INITIAL_TASKS);
   const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
   const [dragOverCol, setDragOverCol] = useState<KanbanColumnId | null>(null);
+  const [dragOverlay, setDragOverlay] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    tilt: number;
+  } | null>(null);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [priorityFilter, setPriorityFilter] = useState<'All' | TaskPriority>('All');
   const [newTaskTitle, setNewTaskTitle] = useState('');
@@ -172,6 +172,22 @@ export const KanbanBoardUiKit: React.FC = () => {
   // Swimlane state
   const [wipLimitDemo, setWipLimitDemo] = useState(2);
   const [collapsedLanes, setCollapsedLanes] = useState<Record<string, boolean>>({});
+
+  const colRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const cardRefs = useRef<Record<string, HTMLElement | null>>({});
+  const tasksRef = useRef(tasks);
+  tasksRef.current = tasks;
+  const dragSnapshotRef = useRef<{ tasks: KanbanTask[]; originCol: KanbanColumnId } | null>(null);
+  const dragSessionRef = useRef<{
+    id: string;
+    startX: number;
+    startY: number;
+    lastX: number;
+    originLeft: number;
+    originTop: number;
+    width: number;
+    started: boolean;
+  } | null>(null);
 
   const filteredTasks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -196,6 +212,169 @@ export const KanbanBoardUiKit: React.FC = () => {
     );
     const colLabel = COLUMNS.find((c) => c.id === targetCol)?.title || targetCol;
     triggerToast('Kartu Dipindahkan', `${targetTask.code} dipindahkan ke ${colLabel}.`, 'info');
+  };
+
+  useEffect(() => {
+    const onPointerMove = (e: PointerEvent) => {
+      const session = dragSessionRef.current;
+      if (!session) return;
+
+      const dx = e.clientX - session.startX;
+      const dy = e.clientY - session.startY;
+      if (!session.started) {
+        if (Math.hypot(dx, dy) < 5) return;
+        session.started = true;
+        const found = tasksRef.current.find((t) => t.id === session.id);
+        dragSnapshotRef.current = {
+          tasks: tasksRef.current,
+          originCol: found?.columnId || 'backlog',
+        };
+        setDraggedTaskId(session.id);
+        setDragOverCol(found?.columnId || null);
+        playUiMotionSound('tick');
+      }
+
+      // Dynamic velocity tilt (#5 Tilt & Lift)
+      const vx = e.clientX - session.lastX;
+      session.lastX = e.clientX;
+      const tilt = Math.max(-5.5, Math.min(4.5, -2.2 + vx * 0.24));
+
+      setDragOverlay({
+        left: session.originLeft + dx,
+        top: session.originTop + dy,
+        width: session.width,
+        tilt,
+      });
+
+      // Detect column + insertion slot (#4 Make Room)
+      let targetCol: KanbanColumnId | null = null;
+      for (const col of COLUMNS) {
+        const colEl = colRefs.current[col.id];
+        if (!colEl) continue;
+        const rect = colEl.getBoundingClientRect();
+        if (
+          e.clientX >= rect.left &&
+          e.clientX <= rect.right &&
+          e.clientY >= rect.top &&
+          e.clientY <= rect.bottom
+        ) {
+          targetCol = col.id;
+          break;
+        }
+      }
+
+      if (targetCol) {
+        setDragOverCol(targetCol);
+        const colOthers = tasksRef.current.filter(
+          (t) => t.columnId === targetCol && t.id !== session.id
+        );
+        let insertAt = colOthers.length;
+        for (let i = 0; i < colOthers.length; i++) {
+          const el = cardRefs.current[colOthers[i].id];
+          if (!el) continue;
+          const r = el.getBoundingClientRect();
+          if (e.clientY < r.top + r.height / 2) {
+            insertAt = i;
+            break;
+          }
+        }
+
+        setTasks((prev) => {
+          const dragged = prev.find((t) => t.id === session.id);
+          if (!dragged) return prev;
+          const currentColOrder = prev.filter((t) => t.columnId === targetCol);
+          const currentIdx = currentColOrder.findIndex((t) => t.id === session.id);
+          if (dragged.columnId === targetCol && currentIdx === insertAt) {
+            return prev;
+          }
+
+          playUiMotionSound('tick');
+          const withoutDragged = prev.filter((t) => t.id !== session.id);
+          const updated: KanbanTask = { ...dragged, columnId: targetCol! };
+
+          if (colOthers.length === 0) {
+            return [...withoutDragged, updated];
+          }
+
+          const anchorIdx =
+            insertAt < colOthers.length
+              ? withoutDragged.findIndex((t) => t.id === colOthers[insertAt].id)
+              : withoutDragged.findIndex((t) => t.id === colOthers[colOthers.length - 1].id) + 1;
+
+          const next = [...withoutDragged];
+          next.splice(Math.max(0, anchorIdx), 0, updated);
+          return next;
+        });
+      }
+    };
+
+    const finishDrag = () => {
+      const session = dragSessionRef.current;
+      if (!session) return;
+      if (session.started) {
+        playUiMotionSound('pop');
+        const finalTask = tasksRef.current.find((t) => t.id === session.id);
+        if (
+          finalTask &&
+          dragSnapshotRef.current &&
+          finalTask.columnId !== dragSnapshotRef.current.originCol
+        ) {
+          const colLabel =
+            COLUMNS.find((c) => c.id === finalTask.columnId)?.title || finalTask.columnId;
+          triggerToast('Kartu Dipindahkan', `${finalTask.code} dipindahkan ke ${colLabel}.`, 'info');
+        }
+      }
+      dragSessionRef.current = null;
+      dragSnapshotRef.current = null;
+      setDraggedTaskId(null);
+      setDragOverCol(null);
+      setDragOverlay(null);
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && dragSessionRef.current?.started) {
+        if (dragSnapshotRef.current) {
+          setTasks(dragSnapshotRef.current.tasks);
+        }
+        dragSessionRef.current = null;
+        dragSnapshotRef.current = null;
+        setDraggedTaskId(null);
+        setDragOverCol(null);
+        setDragOverlay(null);
+      }
+    };
+
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', finishDrag);
+    window.addEventListener('pointercancel', finishDrag);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', finishDrag);
+      window.removeEventListener('pointercancel', finishDrag);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [triggerToast]);
+
+  const startCardPointerDrag = (e: React.PointerEvent<HTMLElement>, taskId: string) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if ((e.target as HTMLElement).closest('button, a, input, select')) return;
+    const el = cardRefs.current[taskId];
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (e.pointerType === 'mouse') {
+      e.preventDefault();
+    }
+    dragSessionRef.current = {
+      id: taskId,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      originLeft: rect.left,
+      originTop: rect.top,
+      width: rect.width,
+      started: false,
+    };
   };
 
   const stepTaskColumn = (taskId: string, delta: -1 | 1) => {
@@ -245,10 +424,14 @@ export const KanbanBoardUiKit: React.FC = () => {
     setCollapsedLanes((prev) => ({ ...prev, [laneId]: !prev[laneId] }));
   };
 
+  const activeDraggedTask = draggedTaskId
+    ? tasks.find((t) => t.id === draggedTaskId) || null
+    : null;
+
   return (
     <UiDocPage
       title="Kanban Board"
-      description="Papan alur kerja berbasis kolom dengan drag-and-drop, tombol pindah cepat aksesibel, filter prioritas, serta peringatan batas WIP."
+      description="Papan alur kerja berbasis kolom dengan drag-and-drop Tilt & Lift (#5) + Make Room (#4), tombol pindah cepat aksesibel, filter prioritas, serta peringatan batas WIP."
       subLinks={[
         { id: 'knb-interactive', label: 'Interactive Kanban Board' },
         { id: 'knb-swimlanes', label: 'WIP Limit & Swimlane View' },
@@ -256,9 +439,9 @@ export const KanbanBoardUiKit: React.FC = () => {
     >
       <UiDocSection
         id="knb-interactive"
-        title="Interactive Kanban Board (Drag & Drop + Quick Move)"
-        description="Seret kartu antar kolom atau gunakan tombol panah kiri/kanan pada kartu untuk memindahkan status tugas secara instan."
-        classesHint="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5 / draggable + onDrop"
+        title="Interactive Kanban Board (Tilt & Lift + Make Room)"
+        description="Seret kartu antar kolom untuk merasakan efek Tilt & Lift sementara kartu di kolom tujuan otomatis memberi ruang (Make Room), atau gunakan panah kiri/kanan pada kartu."
+        classesHint="Tilt & Lift + Make Room | motion.article layout + Pointer Drag"
         codeSnippet={KANBAN_CODE_SNIPPET}
         actions={
           <button
@@ -356,29 +539,18 @@ export const KanbanBoardUiKit: React.FC = () => {
           </AnimatePresence>
 
           {/* 4-Column Board */}
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5 select-none">
             {COLUMNS.map((col, colIdx) => {
               const colTasks = filteredTasks.filter((t) => t.columnId === col.id);
               const totalInCol = tasks.filter((t) => t.columnId === col.id).length;
               const isOverWip = col.wipLimit !== null && totalInCol > col.wipLimit;
-              const isDropTarget = dragOverCol === col.id;
+              const isDropTarget = dragOverCol === col.id && draggedTaskId !== null;
 
               return (
                 <div
                   key={col.id}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    if (dragOverCol !== col.id) setDragOverCol(col.id);
-                  }}
-                  onDragLeave={() => {
-                    if (dragOverCol === col.id) setDragOverCol(null);
-                  }}
-                  onDrop={() => {
-                    if (draggedTaskId) {
-                      moveTaskToColumn(draggedTaskId, col.id);
-                    }
-                    setDraggedTaskId(null);
-                    setDragOverCol(null);
+                  ref={(el) => {
+                    colRefs.current[col.id] = el;
                   }}
                   className={`rounded-2xl border p-3 flex flex-col gap-2.5 min-h-[260px] transition-colors duration-200 ${
                     isDropTarget
@@ -419,97 +591,109 @@ export const KanbanBoardUiKit: React.FC = () => {
                     ) : (
                       colTasks.map((task) => {
                         const prioStyle = PRIORITY_STYLES[task.priority];
-                        const isDragging = draggedTaskId === task.id;
+                        const isPlaceholder = draggedTaskId === task.id;
                         return (
-                          <article
+                          <motion.article
                             key={task.id}
-                            draggable
-                            onDragStart={() => setDraggedTaskId(task.id)}
-                            onDragEnd={() => {
-                              setDraggedTaskId(null);
-                              setDragOverCol(null);
+                            layout
+                            transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                            ref={(el) => {
+                              cardRefs.current[task.id] = el;
                             }}
-                            className={`rounded-xl border border-gray-300 bg-white p-3 space-y-2.5 cursor-grab active:cursor-grabbing transition-[opacity,transform,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:shadow-sm ${
-                              isDragging ? 'opacity-50 scale-[0.98]' : 'opacity-100'
+                            onPointerDown={(e) => startCardPointerDrag(e, task.id)}
+                            className={`rounded-xl transition-colors duration-150 ${
+                              isPlaceholder
+                                ? 'border-2 border-dashed border-[#ee2e65] bg-[#FEF1F5]/65 dark:bg-[#ee2e65]/15 min-h-[118px] flex items-center justify-center'
+                                : 'border border-gray-300 bg-white p-3 space-y-2.5 cursor-grab active:cursor-grabbing hover:shadow-sm'
                             }`}
                           >
-                            {/* Top Row: Unboxed Metadata + Priority + Drag Handle */}
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-1.5 text-[11px] text-gray-600 font-medium min-w-0 truncate tabular-nums">
-                                <GripVertical className="w-3.5 h-3.5 text-gray-500 shrink-0" />
-                                <span className="font-mono font-semibold text-gray-800">{task.code}</span>
-                                <span aria-hidden="true">·</span>
-                                <span className="truncate">{task.stream}</span>
-                              </div>
-                              <span
-                                className={`px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ${prioStyle.bg} ${prioStyle.text}`}
-                              >
-                                {prioStyle.label}
+                            {isPlaceholder ? (
+                              <span className="text-[11px] font-semibold text-[#9D113C] dark:text-[#fbc2d4] pointer-events-none">
+                                Slot Terbuka · {task.code}
                               </span>
-                            </div>
+                            ) : (
+                              <>
+                                {/* Top Row: Unboxed Metadata + Priority + Drag Handle */}
+                                <div className="flex items-center justify-between gap-2">
+                                  <div className="flex items-center gap-1.5 text-[11px] text-gray-600 font-medium min-w-0 truncate tabular-nums">
+                                    <span data-drag-handle="true" className="touch-none inline-flex">
+                                      <GripVertical className="w-3.5 h-3.5 text-gray-500 shrink-0" />
+                                    </span>
+                                    <span className="font-mono font-semibold text-gray-800">{task.code}</span>
+                                    <span aria-hidden="true">·</span>
+                                    <span className="truncate">{task.stream}</span>
+                                  </div>
+                                  <span
+                                    className={`px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ${prioStyle.bg} ${prioStyle.text}`}
+                                  >
+                                    {prioStyle.label}
+                                  </span>
+                                </div>
 
-                            {/* Card Title */}
-                            <h5 className="text-xs font-semibold text-gray-900 leading-snug">
-                              {task.title}
-                            </h5>
+                                {/* Card Title */}
+                                <h5 className="text-xs font-semibold text-gray-900 leading-snug">
+                                  {task.title}
+                                </h5>
 
-                            {/* Subtasks + Due Date */}
-                            <div className="flex items-center justify-between text-[11px] text-gray-600 tabular-nums">
-                              <span className="inline-flex items-center gap-1">
-                                <CheckSquare className="w-3.5 h-3.5 text-gray-500" />
-                                <span>
-                                  {task.checklistDone}/{task.checklistTotal}
-                                </span>
-                              </span>
-                              <span>Tenggat {task.dueDate}</span>
-                            </div>
+                                {/* Subtasks + Due Date */}
+                                <div className="flex items-center justify-between text-[11px] text-gray-600 tabular-nums">
+                                  <span className="inline-flex items-center gap-1">
+                                    <CheckSquare className="w-3.5 h-3.5 text-gray-500" />
+                                    <span>
+                                      {task.checklistDone}/{task.checklistTotal}
+                                    </span>
+                                  </span>
+                                  <span>Tenggat {task.dueDate}</span>
+                                </div>
 
-                            {/* Footer: Assignee + Accessible Move & Delete */}
-                            <div className="pt-2 border-t border-gray-200 flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2 min-w-0">
-                                <span
-                                  className={`w-6 h-6 rounded-full ${task.assignee.bg} ${task.assignee.text} text-[10px] font-bold flex items-center justify-center shrink-0`}
-                                >
-                                  {task.assignee.initials}
-                                </span>
-                                <span className="text-[11px] font-medium text-gray-700 truncate">
-                                  {task.assignee.name}
-                                </span>
-                              </div>
+                                {/* Footer: Assignee + Accessible Move & Delete */}
+                                <div className="pt-2 border-t border-gray-200 flex items-center justify-between gap-2">
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    <span
+                                      className={`w-6 h-6 rounded-full ${task.assignee.bg} ${task.assignee.text} text-[10px] font-bold flex items-center justify-center shrink-0`}
+                                    >
+                                      {task.assignee.initials}
+                                    </span>
+                                    <span className="text-[11px] font-medium text-gray-700 truncate">
+                                      {task.assignee.name}
+                                    </span>
+                                  </div>
 
-                              <div className="flex items-center gap-1 shrink-0">
-                                <button
-                                  type="button"
-                                  disabled={colIdx === 0}
-                                  onClick={() => stepTaskColumn(task.id, -1)}
-                                  title="Pindah ke kolom kiri"
-                                  aria-label={`Pindah ${task.code} ke kiri`}
-                                  className="w-6 h-6 rounded-md border border-gray-300 bg-white hover:bg-gray-100 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center text-gray-700 cursor-pointer"
-                                >
-                                  <ArrowLeft className="w-3 h-3" />
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={colIdx === COLUMNS.length - 1}
-                                  onClick={() => stepTaskColumn(task.id, 1)}
-                                  title="Pindah ke kolom kanan"
-                                  aria-label={`Pindah ${task.code} ke kanan`}
-                                  className="w-6 h-6 rounded-md border border-gray-300 bg-white hover:bg-gray-100 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center text-gray-700 cursor-pointer"
-                                >
-                                  <ArrowRight className="w-3 h-3" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteTask(task.id)}
-                                  title="Hapus kartu"
-                                  aria-label={`Hapus ${task.code}`}
-                                  className="w-6 h-6 rounded-md border border-gray-300 bg-white hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 flex items-center justify-center text-gray-600 cursor-pointer"
-                                >
-                                  <Minus className="w-3 h-3" />
-                                </button>
-                              </div>
-                            </div>
-                          </article>
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    <button
+                                      type="button"
+                                      disabled={colIdx === 0}
+                                      onClick={() => stepTaskColumn(task.id, -1)}
+                                      title="Pindah ke kolom kiri"
+                                      aria-label={`Pindah ${task.code} ke kiri`}
+                                      className="w-6 h-6 rounded-md border border-gray-300 bg-white hover:bg-gray-100 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center text-gray-700 cursor-pointer"
+                                    >
+                                      <ArrowLeft className="w-3 h-3" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={colIdx === COLUMNS.length - 1}
+                                      onClick={() => stepTaskColumn(task.id, 1)}
+                                      title="Pindah ke kolom kanan"
+                                      aria-label={`Pindah ${task.code} ke kanan`}
+                                      className="w-6 h-6 rounded-md border border-gray-300 bg-white hover:bg-gray-100 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center text-gray-700 cursor-pointer"
+                                    >
+                                      <ArrowRight className="w-3 h-3" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteTask(task.id)}
+                                      title="Hapus kartu"
+                                      aria-label={`Hapus ${task.code}`}
+                                      className="w-6 h-6 rounded-md border border-gray-300 bg-white hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 flex items-center justify-center text-gray-600 cursor-pointer"
+                                    >
+                                      <Minus className="w-3 h-3" />
+                                    </button>
+                                  </div>
+                                </div>
+                              </>
+                            )}
+                          </motion.article>
                         );
                       })
                     )}
@@ -620,6 +804,57 @@ export const KanbanBoardUiKit: React.FC = () => {
           })}
         </div>
       </UiDocSection>
+
+      {/* Portal Floating Card: Tilt & Lift (#5) */}
+      {typeof document !== 'undefined' &&
+        activeDraggedTask &&
+        dragOverlay &&
+        createPortal(
+          <article
+            style={{
+              position: 'fixed',
+              left: dragOverlay.left,
+              top: dragOverlay.top,
+              width: dragOverlay.width,
+              zIndex: 9999,
+              pointerEvents: 'none',
+              transform: `scale(1.04) rotate(${dragOverlay.tilt.toFixed(2)}deg)`,
+              transition: 'transform 90ms cubic-bezier(0.23, 1, 0.32, 1)',
+            }}
+            className="rounded-xl border-2 border-[#ee2e65] bg-white dark:bg-[#252A34] p-3 space-y-2.5 shadow-[0_24px_48px_-12px_rgba(15,23,42,0.28)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_28px_56px_-12px_rgba(0,0,0,0.8)]"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-[11px] text-gray-600 dark:text-gray-300 font-medium min-w-0 truncate tabular-nums">
+                <GripVertical className="w-3.5 h-3.5 text-[#ee2e65] shrink-0" />
+                <span className="font-mono font-semibold text-gray-900 dark:text-white">
+                  {activeDraggedTask.code}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="truncate">{activeDraggedTask.stream}</span>
+              </div>
+              <span
+                className={`px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ${PRIORITY_STYLES[activeDraggedTask.priority].bg} ${PRIORITY_STYLES[activeDraggedTask.priority].text}`}
+              >
+                {PRIORITY_STYLES[activeDraggedTask.priority].label}
+              </span>
+            </div>
+
+            <h5 className="text-xs font-semibold text-gray-900 dark:text-white leading-snug">
+              {activeDraggedTask.title}
+            </h5>
+
+            <div className="flex items-center justify-between text-[11px] text-gray-600 dark:text-gray-300 tabular-nums">
+              <span className="inline-flex items-center gap-1">
+                <CheckSquare className="w-3.5 h-3.5" />
+                <span>
+                  {activeDraggedTask.checklistDone}/{activeDraggedTask.checklistTotal}
+                </span>
+              </span>
+              <span className="font-semibold text-[#ee2e65]">Tilt &amp; Lift</span>
+            </div>
+          </article>,
+          document.body
+        )}
     </UiDocPage>
   );
 };

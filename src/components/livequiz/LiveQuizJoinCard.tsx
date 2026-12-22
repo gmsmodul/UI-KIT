@@ -75,7 +75,7 @@ export const LiveQuizJoinCard: React.FC<LiveQuizJoinCardProps> = ({
             <div
               role="dialog"
               aria-label="Informasi mode LiveQuiz"
-              className="absolute left-0 top-full mt-2 z-30 w-[min(320px,calc(100vw-4rem))] bg-white rounded-2xl border border-black/[0.08] shadow-[0_14px_34px_-10px_rgba(15,23,42,0.18)] p-3.5 text-[12.5px] leading-relaxed text-[#4B4E57] animate-ui-pop"
+              className="absolute left-0 top-full mt-2 z-30 w-[min(320px,calc(100vw-4rem))] bg-white dark:bg-[#252A34] rounded-2xl border border-black/[0.08] dark:border-white/[0.14] shadow-[0_14px_34px_-10px_rgba(15,23,42,0.18)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_22px_48px_-12px_rgba(0,0,0,0.72)] p-3.5 text-[12.5px] leading-relaxed text-[#4B4E57] dark:text-gray-200 animate-ui-pop"
             >
               Mendukung mode Classic maupun Test Mode secara langsung lintas tab atau perangkat.
             </div>
@@ -105,9 +105,24 @@ export const LiveQuizJoinCard: React.FC<LiveQuizJoinCardProps> = ({
           <button
             type="submit"
             disabled={isSubmitting}
-            className={ACTION_BTN_DARK}
+            className={`${ACTION_BTN_DARK} inline-grid place-items-center`}
           >
-            {isSubmitting ? 'Memeriksa...' : 'Gabung Sesi'}
+            <span
+              aria-hidden={!isSubmitting}
+              className={`[grid-area:1/1] transition-opacity duration-150 ${
+                isSubmitting ? 'opacity-100' : 'opacity-0 invisible'
+              }`}
+            >
+              Memeriksa...
+            </span>
+            <span
+              aria-hidden={isSubmitting}
+              className={`[grid-area:1/1] transition-opacity duration-150 ${
+                isSubmitting ? 'opacity-0 invisible' : 'opacity-100'
+              }`}
+            >
+              Gabung Sesi
+            </span>
           </button>
         </form>
       </div>

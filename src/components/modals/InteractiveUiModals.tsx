@@ -33,7 +33,7 @@ const DemoModalSheet: React.FC<{
       <div
         ref={setSheetElement}
         {...sheetGestureProps}
-        className="w-full sm:max-w-lg bg-white dark:bg-[#15181E] border border-transparent dark:border-white/[0.10] rounded-t-[28px] sm:rounded-[26px] p-6 space-y-4 shadow-2xl animate-bottom-sheet"
+        className="w-full sm:max-w-lg bg-white dark:bg-[#252A34] border border-transparent dark:border-white/[0.14] rounded-t-[28px] sm:rounded-[26px] p-6 space-y-4 shadow-2xl dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_28px_64px_-14px_rgba(0,0,0,0.78)] animate-bottom-sheet"
       >
         <div
           data-sheet-handle="true"
@@ -41,7 +41,7 @@ const DemoModalSheet: React.FC<{
         >
           <div className="w-10 h-1 bg-black/20 dark:bg-white/25 rounded-full animate-sheet-handle" />
         </div>
-        <div className="flex items-center justify-between pb-3 border-b border-black/[0.12] dark:border-white/[0.08]">
+        <div className="flex items-center justify-between pb-3 border-b border-black/[0.12] dark:border-white/[0.10]">
           <div>
             <span className="text-[10.5px] font-bold uppercase text-[#ee2e65]">
               Modal Variant · {variant.toUpperCase()}
@@ -56,14 +56,14 @@ const DemoModalSheet: React.FC<{
           </div>
           <button
             onClick={animateClose}
-            className="w-8 h-8 rounded-full text-gray-600 dark:text-gray-300 hover:bg-[#F4F5F8] dark:hover:bg-[#1B1E24] hover:rotate-90 transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-95 flex items-center justify-center cursor-pointer"
+            className="w-8 h-8 rounded-full text-gray-600 dark:text-gray-300 hover:bg-[#F4F5F8] dark:hover:bg-[#373E4C] hover:rotate-90 transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-95 flex items-center justify-center cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {variant === 'scroll' ? (
-          <div className="max-h-56 overflow-y-auto pr-2 space-y-3 text-[12.5px] text-[#5A5D67] leading-relaxed">
+          <div className="max-h-56 overflow-y-auto pr-2 space-y-3 text-[12.5px] text-[#5A5D67] dark:text-gray-300 leading-relaxed">
             {Array.from({ length: 6 }).map((_, idx) => (
               <p key={idx}>
                 Paragraph {idx + 1}: This modal body demonstrates smooth internal scrolling when guidelines, specifications, or lengthy documentation exceed the viewport height while keeping the header and action buttons fixed.
@@ -71,12 +71,12 @@ const DemoModalSheet: React.FC<{
             ))}
           </div>
         ) : (
-          <p className="text-[13px] text-[#5A5D67] leading-relaxed">
+          <p className="text-[13px] text-[#5A5D67] dark:text-gray-300 leading-relaxed">
             This is an interactive <strong>{variant.toUpperCase()}</strong> modal container styled with UI KIT design tokens, rounded corners, and smooth entrance motion.
           </p>
         )}
 
-        <div className="flex justify-end gap-2.5 pt-3 border-t border-black/[0.12]">
+        <div className="flex justify-end gap-2.5 pt-3 border-t border-black/[0.12] dark:border-white/[0.10]">
           <button
             onClick={animateClose}
             className={ACTION_BTN_SECONDARY}
@@ -130,7 +130,7 @@ const DrawerSpecSheet: React.FC<{
       <div
         ref={isBottomDrawer ? setSheetElement : undefined}
         {...(isBottomDrawer ? sheetGestureProps : {})}
-        className={`bg-white dark:bg-[#15181E] border border-transparent dark:border-white/[0.10] shadow-2xl p-6 flex flex-col justify-between transition-all duration-[260ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
+        className={`bg-white dark:bg-[#252A34] border border-transparent dark:border-white/[0.14] shadow-2xl dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_28px_64px_-14px_rgba(0,0,0,0.78)] p-6 flex flex-col justify-between transition-all duration-[260ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
           spec.dir === 'left'
             ? 'w-80 max-w-[85vw] h-full mr-auto rounded-r-[28px] animate-ui-drawer-left'
             : spec.dir === 'right'
@@ -149,7 +149,7 @@ const DrawerSpecSheet: React.FC<{
               <div className="w-10 h-1 bg-black/20 dark:bg-white/25 rounded-full animate-sheet-handle" />
             </div>
           )}
-          <div className="flex items-center justify-between pb-3 border-b border-black/[0.12] dark:border-white/[0.08]">
+          <div className="flex items-center justify-between pb-3 border-b border-black/[0.12] dark:border-white/[0.10]">
             <div>
               <span className="text-[10.5px] font-bold uppercase text-[#ee2e65]">
                 {spec.type} · {spec.dir.toUpperCase()} Placement
@@ -158,16 +158,16 @@ const DrawerSpecSheet: React.FC<{
             </div>
             <button
               onClick={handleClose}
-              className="w-8 h-8 rounded-full text-gray-600 dark:text-gray-300 hover:bg-[#F4F5F8] dark:hover:bg-[#1B1E24] hover:rotate-90 transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-95 flex items-center justify-center cursor-pointer"
+              className="w-8 h-8 rounded-full text-gray-600 dark:text-gray-300 hover:bg-[#F4F5F8] dark:hover:bg-[#373E4C] hover:rotate-90 transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-95 flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-[13px] text-[#5A5D67] leading-relaxed">
+          <p className="text-[13px] text-[#5A5D67] dark:text-gray-300 leading-relaxed">
             This slide-over {spec.type} opens smoothly from the <strong>{spec.dir}</strong> edge of the viewport, ideal for quick filters, inspectors, and mobile navigation.
           </p>
         </div>
-        <div className="pt-4 border-t border-black/[0.12] flex justify-end gap-2">
+        <div className="pt-4 border-t border-black/[0.12] dark:border-white/[0.10] flex justify-end gap-2">
           <button
             onClick={handleClose}
             className={ACTION_BTN_SOFT_PRIMARY}
@@ -206,7 +206,7 @@ const SweetAlertSheet: React.FC<{
         ref={setSheetElement}
         {...sheetGestureProps}
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-sm bg-white dark:bg-[#15181E] border border-transparent dark:border-white/[0.10] rounded-t-[28px] sm:rounded-[26px] p-6 text-center space-y-3 shadow-2xl animate-bottom-sheet"
+        className="w-full sm:max-w-sm bg-white dark:bg-[#252A34] border border-transparent dark:border-white/[0.14] rounded-t-[28px] sm:rounded-[26px] p-6 text-center space-y-3 shadow-2xl dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_28px_64px_-14px_rgba(0,0,0,0.78)] animate-bottom-sheet"
       >
         <div
           data-sheet-handle="true"
@@ -217,8 +217,8 @@ const SweetAlertSheet: React.FC<{
         <div
           className={`animate-ui-check w-12 h-12 rounded-full mx-auto flex items-center justify-center ${
             type === 'success'
-              ? 'bg-[#E6F9F0] dark:bg-emerald-500/15 text-[#10B981]'
-              : 'bg-[#FFECEB] dark:bg-rose-500/15 text-[#EF4444]'
+              ? 'bg-[#E6F9F0] dark:bg-emerald-500/20 text-[#10B981]'
+              : 'bg-[#FFECEB] dark:bg-rose-500/20 text-[#EF4444]'
           }`}
         >
           {type === 'success' ? <CheckCircle2 className="w-6 h-6" /> : <AlertTriangle className="w-6 h-6" />}
@@ -226,7 +226,7 @@ const SweetAlertSheet: React.FC<{
         <h3 className="text-[17px] font-bold text-[#1C1D21] dark:text-[#F3F4F6]">
           {type === 'success' ? 'Good job!' : 'Are you sure?'}
         </h3>
-        <p className="text-[12.5px] text-[#5A5D67]">
+        <p className="text-[12.5px] text-[#5A5D67] dark:text-gray-300">
           {type === 'success'
             ? 'Your UI KIT design token updates have been published.'
             : 'You will not be able to recover this deleted record!'}
@@ -281,7 +281,7 @@ const SessionTimeoutSheet: React.FC<{
         ref={setSheetElement}
         {...sheetGestureProps}
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-sm bg-white dark:bg-[#15181E] border border-transparent dark:border-white/[0.10] rounded-t-[28px] sm:rounded-[26px] p-6 space-y-3 shadow-2xl animate-bottom-sheet"
+        className="w-full sm:max-w-sm bg-white dark:bg-[#252A34] border border-transparent dark:border-white/[0.14] rounded-t-[28px] sm:rounded-[26px] p-6 space-y-3 shadow-2xl dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_28px_64px_-14px_rgba(0,0,0,0.78)] animate-bottom-sheet"
       >
         <div
           data-sheet-handle="true"
@@ -293,7 +293,7 @@ const SessionTimeoutSheet: React.FC<{
           <Clock className="w-5 h-5" />
           <h3 className="text-[16px] font-bold text-[#1C1D21] dark:text-[#F3F4F6]">Session Timeout Warning</h3>
         </div>
-        <p className="text-[12.5px] text-[#5A5D67]">
+        <p className="text-[12.5px] text-[#5A5D67] dark:text-gray-300">
           Your UI KIT workspace session will automatically lock in <strong>00:59</strong> due to inactivity.
         </p>
         <div className="flex gap-2 pt-2">

@@ -539,24 +539,24 @@ export const SelectCheckboxRadioUiKit: React.FC<SelectCheckboxRadioUiKitProps> =
                       }}
                       className={`${
                         multiCoords.openUp ? 'animate-ui-pop-up' : 'animate-ui-pop'
-                      } flex flex-col rounded-xl border border-gray-300 bg-white/95 backdrop-blur-sm shadow-[0_16px_38px_-10px_rgba(15,23,42,0.16)] z-[9999] overflow-hidden`}
+                      } flex flex-col rounded-xl border border-gray-300 dark:border-white/[0.14] bg-white/95 dark:bg-[#252A34]/95 backdrop-blur-md shadow-[0_16px_38px_-10px_rgba(15,23,42,0.16)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_22px_48px_-12px_rgba(0,0,0,0.72)] z-[9999] overflow-hidden`}
                     >
-                      <div className="p-1.5 border-b border-gray-200 bg-white shrink-0">
+                      <div className="p-1.5 border-b border-gray-200 dark:border-white/[0.10] bg-white dark:bg-[#252A34] shrink-0">
                         <div className="relative flex items-center">
-                          <Search className="w-3.5 h-3.5 text-gray-500 absolute left-2.5 pointer-events-none" />
+                          <Search className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400 absolute left-2.5 pointer-events-none" />
                           <input
                             type="text"
                             value={multiSearch}
                             onChange={(e) => setMultiSearch(e.target.value)}
                             placeholder="Ketik untuk filter mata pelajaran..."
-                            className="w-full h-8 pl-8 pr-7 rounded-lg border border-gray-300 bg-gray-50/70 text-xs text-gray-800 placeholder:text-gray-500 focus:bg-white focus:outline-none focus:border-primary-500"
+                            className="w-full h-8 pl-8 pr-7 rounded-lg border border-gray-300 dark:border-white/[0.14] bg-gray-50/70 dark:bg-[#2E3440] text-xs text-gray-800 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:bg-white dark:focus:bg-[#373E4C] focus:outline-none focus:border-primary-500"
                           />
                           {multiSearch && (
                             <button
                               type="button"
                               onClick={() => setMultiSearch('')}
                               aria-label="Hapus pencarian"
-                              className="absolute right-1.5 p-1 rounded text-gray-500 hover:text-gray-800 cursor-pointer"
+                              className="absolute right-1.5 p-1 rounded text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white cursor-pointer"
                             >
                               <X className="w-3 h-3" />
                             </button>
@@ -566,7 +566,7 @@ export const SelectCheckboxRadioUiKit: React.FC<SelectCheckboxRadioUiKitProps> =
 
                       <div className="p-1.5 overflow-y-auto space-y-0.5 flex-1">
                         {filteredMultiSubjects.length === 0 ? (
-                          <div className="px-3 py-4 text-center text-xs text-gray-500">
+                          <div className="px-3 py-4 text-center text-xs text-gray-500 dark:text-gray-400">
                             Tidak ada mata pelajaran yang cocok.
                           </div>
                         ) : (
@@ -579,8 +579,8 @@ export const SelectCheckboxRadioUiKit: React.FC<SelectCheckboxRadioUiKitProps> =
                                 onClick={() => toggleMultiValue(opt.value)}
                                 className={`w-full px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-left text-xs transition-colors cursor-pointer ${
                                   active
-                                    ? 'bg-[#FEF1F5] text-[#9D113C] font-semibold'
-                                    : 'text-gray-700 hover:bg-gray-50 font-medium'
+                                    ? 'bg-[#FEF1F5] dark:bg-[#ee2e65]/20 text-[#9D113C] dark:text-[#fbc2d4] font-semibold'
+                                    : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#2E3440] font-medium'
                                 }`}
                               >
                                 <div className="flex items-center gap-2.5 min-w-0">
@@ -588,7 +588,7 @@ export const SelectCheckboxRadioUiKit: React.FC<SelectCheckboxRadioUiKitProps> =
                                     className={`w-4 h-4 rounded flex items-center justify-center border transition-colors shrink-0 ${
                                       active
                                         ? 'bg-[#ee2e65] border-[#ee2e65] text-white'
-                                        : 'bg-white border-gray-300'
+                                        : 'bg-white dark:bg-[#2E3440] border-gray-300 dark:border-white/[0.18]'
                                     }`}
                                   >
                                     {active && <Check className="w-3 h-3 animate-ui-check" />}
@@ -596,7 +596,7 @@ export const SelectCheckboxRadioUiKit: React.FC<SelectCheckboxRadioUiKitProps> =
                                   <span className="truncate">{opt.label}</span>
                                 </div>
                                 {opt.meta && (
-                                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/80 text-gray-600 border border-gray-300/80 shrink-0">
+                                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/80 dark:bg-[#2E3440] text-gray-600 dark:text-gray-300 border border-gray-300/80 dark:border-white/[0.10] shrink-0">
                                     {opt.meta}
                                   </span>
                                 )}
@@ -606,16 +606,16 @@ export const SelectCheckboxRadioUiKit: React.FC<SelectCheckboxRadioUiKitProps> =
                         )}
                       </div>
 
-                      <div className="px-2.5 py-2 border-t border-gray-200 bg-gray-50/90 flex items-center justify-between gap-2 shrink-0">
+                      <div className="px-2.5 py-2 border-t border-gray-200 dark:border-white/[0.10] bg-gray-50/90 dark:bg-[#2E3440] flex items-center justify-between gap-2 shrink-0">
                         <div className="flex items-center gap-2 text-[11px]">
-                          <span className="font-semibold text-gray-800 tabular-nums">
+                          <span className="font-semibold text-gray-800 dark:text-gray-100 tabular-nums">
                             {multiSelected.length} dipilih
                           </span>
                           {multiSelected.length > 0 && (
                             <button
                               type="button"
                               onClick={() => setMultiSelected([])}
-                              className="text-gray-500 hover:text-gray-900 underline cursor-pointer"
+                              className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white underline cursor-pointer"
                             >
                               Kosongkan
                             </button>
@@ -624,7 +624,7 @@ export const SelectCheckboxRadioUiKit: React.FC<SelectCheckboxRadioUiKitProps> =
                         <button
                           type="button"
                           onClick={() => setMultiOpen(false)}
-                          className="px-3 py-1 rounded-lg bg-gray-900 hover:bg-black text-white text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                          className="px-3 py-1 rounded-lg bg-gray-900 dark:bg-[#ee2e65] hover:bg-black dark:hover:bg-[#d82256] text-white text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                         >
                           Done
                         </button>
@@ -787,7 +787,7 @@ export const SelectCheckboxRadioUiKit: React.FC<SelectCheckboxRadioUiKitProps> =
                         }}
                         className={`${
                           disMultiCoords.openUp ? 'animate-ui-pop-up' : 'animate-ui-pop'
-                        } flex flex-col rounded-xl border border-gray-300 bg-white/95 backdrop-blur-sm shadow-[0_16px_38px_-10px_rgba(15,23,42,0.16)] z-[9999] overflow-hidden`}
+                        } flex flex-col rounded-xl border border-gray-300 dark:border-white/[0.14] bg-white/95 dark:bg-[#252A34]/95 backdrop-blur-md shadow-[0_16px_38px_-10px_rgba(15,23,42,0.16)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_22px_48px_-12px_rgba(0,0,0,0.72)] z-[9999] overflow-hidden`}
                       >
                         <div className="p-1.5 overflow-y-auto space-y-1 flex-1">
                           {disabledMultiOptions.map((opt) => {
@@ -796,13 +796,13 @@ export const SelectCheckboxRadioUiKit: React.FC<SelectCheckboxRadioUiKitProps> =
                               return (
                                 <div
                                   key={opt.value}
-                                  className="w-full px-2.5 py-2 rounded-lg bg-gray-50 border border-gray-200/90 flex items-start justify-between gap-2 text-xs"
+                                  className="w-full px-2.5 py-2 rounded-lg bg-gray-50 dark:bg-[#2E3440] border border-gray-200/90 dark:border-white/[0.10] flex items-start justify-between gap-2 text-xs"
                                 >
                                   <div className="flex items-start gap-2 min-w-0">
-                                    <Lock className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                                    <Lock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                                     <div className="min-w-0">
-                                      <div className="font-semibold text-gray-700 truncate">{opt.label}</div>
-                                      <div className="text-[11px] text-gray-600 leading-snug">
+                                      <div className="font-semibold text-gray-700 dark:text-gray-200 truncate">{opt.label}</div>
+                                      <div className="text-[11px] text-gray-600 dark:text-gray-400 leading-snug">
                                         {opt.disabledReason}
                                       </div>
                                     </div>
@@ -813,7 +813,7 @@ export const SelectCheckboxRadioUiKit: React.FC<SelectCheckboxRadioUiKitProps> =
                                       if (opt.value === 'ui-legacy') setLegacyUnlocked(true);
                                       if (opt.value === 'ui-beta') setVrSlotUnlocked(true);
                                     }}
-                                    className="px-2 py-1 rounded-md bg-white hover:bg-primary-50 text-primary-700 border border-primary-300 text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                                    className="px-2 py-1 rounded-md bg-white dark:bg-[#373E4C] hover:bg-primary-50 dark:hover:bg-[#ee2e65]/20 text-primary-700 dark:text-[#fbc2d4] border border-primary-300 dark:border-[#ee2e65]/40 text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                                   >
                                     {opt.clearBlockerLabel}
                                   </button>
@@ -828,8 +828,8 @@ export const SelectCheckboxRadioUiKit: React.FC<SelectCheckboxRadioUiKitProps> =
                                 onClick={() => toggleDisMultiValue(opt.value, false)}
                                 className={`w-full px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-2 text-left text-xs cursor-pointer ${
                                   active
-                                    ? 'bg-[#FEF1F5] text-[#9D113C] font-semibold'
-                                    : 'text-gray-700 hover:bg-gray-50'
+                                    ? 'bg-[#FEF1F5] dark:bg-[#ee2e65]/20 text-[#9D113C] dark:text-[#fbc2d4] font-semibold'
+                                    : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#2E3440]'
                                 }`}
                               >
                                 <div className="flex items-center gap-2 min-w-0">
@@ -837,7 +837,7 @@ export const SelectCheckboxRadioUiKit: React.FC<SelectCheckboxRadioUiKitProps> =
                                     className={`w-3.5 h-3.5 rounded flex items-center justify-center border shrink-0 ${
                                       active
                                         ? 'bg-[#ee2e65] border-[#ee2e65] text-white'
-                                        : 'bg-white border-gray-300'
+                                        : 'bg-white dark:bg-[#2E3440] border-gray-300 dark:border-white/[0.18]'
                                     }`}
                                   >
                                     {active && <Check className="w-2.5 h-2.5 animate-ui-check" />}
@@ -845,20 +845,20 @@ export const SelectCheckboxRadioUiKit: React.FC<SelectCheckboxRadioUiKitProps> =
                                   <span className="truncate">{opt.label}</span>
                                 </div>
                                 {opt.meta && (
-                                  <span className="text-[10px] text-gray-500 shrink-0">{opt.meta}</span>
+                                  <span className="text-[10px] text-gray-500 dark:text-gray-400 shrink-0">{opt.meta}</span>
                                 )}
                               </button>
                             );
                           })}
                         </div>
-                        <div className="px-2.5 py-1.5 border-t border-gray-200 bg-gray-50 flex items-center justify-between text-[11px] shrink-0">
-                          <span className="text-gray-600 font-semibold tabular-nums">
+                        <div className="px-2.5 py-1.5 border-t border-gray-200 dark:border-white/[0.10] bg-gray-50 dark:bg-[#2E3440] flex items-center justify-between text-[11px] shrink-0">
+                          <span className="text-gray-600 dark:text-gray-200 font-semibold tabular-nums">
                             {disMultiSelected.length} aktif
                           </span>
                           <button
                             type="button"
                             onClick={() => setDisMultiOpen(false)}
-                            className="px-2.5 py-1 rounded-md bg-gray-900 hover:bg-black text-white font-semibold cursor-pointer"
+                            className="px-2.5 py-1 rounded-md bg-gray-900 dark:bg-[#ee2e65] hover:bg-black dark:hover:bg-[#d82256] text-white font-semibold cursor-pointer"
                           >
                             Done
                           </button>

@@ -404,7 +404,7 @@ export const UiKitPage: React.FC = () => {
 
             {/* Quick-Jump Search Results, Recent Search & Suggestion Search Popover */}
             {searchDropdownOpen && (
-              <div className="animate-ui-pop absolute left-0 right-0 top-full mt-1.5 bg-white/95 dark:bg-[#15181E]/95 backdrop-blur-sm border border-gray-300 dark:border-white/[0.12] rounded-xl shadow-[0_16px_36px_-10px_rgba(15,23,42,0.16)] dark:shadow-[0_20px_48px_-12px_rgba(0,0,0,0.72)] z-40 overflow-hidden max-h-96 overflow-y-auto custom-sidebar-scrollbar">
+              <div className="animate-ui-pop absolute left-0 right-0 top-full mt-1.5 bg-white/95 dark:bg-[#252A34]/95 backdrop-blur-md border border-gray-300 dark:border-white/[0.14] rounded-xl shadow-[0_16px_36px_-10px_rgba(15,23,42,0.16)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_24px_54px_-12px_rgba(0,0,0,0.75)] z-40 overflow-hidden max-h-96 overflow-y-auto custom-sidebar-scrollbar">
                 {!normalizedQuery ? (
                   <div className="p-2.5 space-y-3">
                     {/* Recent Searches */}
@@ -427,7 +427,7 @@ export const UiKitPage: React.FC = () => {
                       </div>
 
                       {recentSearches.length === 0 ? (
-                        <div className="px-2.5 py-2 rounded-lg bg-gray-50/80 dark:bg-[#1B1E24] border border-dashed border-gray-200 dark:border-white/[0.10] text-[11px] text-gray-500 dark:text-gray-400">
+                        <div className="px-2.5 py-2 rounded-lg bg-gray-50/80 dark:bg-[#2E3440] border border-dashed border-gray-200 dark:border-white/[0.12] text-[11px] text-gray-500 dark:text-gray-300">
                           Belum ada riwayat pencarian. Pilih saran di bawah atau ketik nama komponen.
                         </div>
                       ) : (
@@ -435,7 +435,7 @@ export const UiKitPage: React.FC = () => {
                           {recentSearches.map((rec) => (
                             <div
                               key={rec.id}
-                              className="group flex items-center justify-between gap-1.5 rounded-lg hover:bg-primary-50/60 dark:hover:bg-[#1B1E24] transition-colors pr-1.5"
+                              className="group flex items-center justify-between gap-1.5 rounded-lg hover:bg-primary-50/60 dark:hover:bg-[#2E3440] transition-colors pr-1.5"
                             >
                               <button
                                 type="button"
@@ -511,7 +511,7 @@ export const UiKitPage: React.FC = () => {
                               )
                             }
                             title={sug.hint}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-gray-200 dark:border-white/[0.10] bg-gray-50/80 dark:bg-[#1B1E24] hover:bg-[#FEF1F5] dark:hover:bg-[#ee2e65]/15 hover:border-[#FBC2D4] dark:hover:border-[#ee2e65]/40 hover:text-[#9D113C] dark:hover:text-[#fbc2d4] text-[11.5px] font-medium text-gray-700 dark:text-gray-200 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-gray-200 dark:border-white/[0.12] bg-gray-50/80 dark:bg-[#2E3440] hover:bg-[#FEF1F5] dark:hover:bg-[#ee2e65]/20 hover:border-[#FBC2D4] dark:hover:border-[#ee2e65]/40 hover:text-[#9D113C] dark:hover:text-[#fbc2d4] text-[11.5px] font-medium text-gray-700 dark:text-gray-200 transition-colors cursor-pointer"
                           >
                             <span>{sug.label}</span>
                           </button>
@@ -546,7 +546,7 @@ export const UiKitPage: React.FC = () => {
                   </div>
                 ) : (
                   <div className="py-1.5 divide-y divide-gray-200 dark:divide-white/[0.08] animate-ui-fade">
-                    <div className="px-3 py-1.5 flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400 font-medium bg-gray-50/70 dark:bg-[#1B1E24]">
+                    <div className="px-3 py-1.5 flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-300 font-medium bg-gray-50/70 dark:bg-[#2E3440]">
                       <span>{quickSearchResults.length} hasil cocok</span>
                       <span className="inline-flex items-center gap-1">
                         <CornerDownLeft className="w-3 h-3" /> Enter untuk buka
@@ -563,8 +563,8 @@ export const UiKitPage: React.FC = () => {
                             sectionTitle: res.section?.title,
                           })
                         }
-                        className={`w-full px-3.5 py-2 text-left flex items-center justify-between gap-2 hover:bg-primary-50/60 dark:hover:bg-[#1B1E24] transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer ${
-                          idx === 0 ? 'bg-gray-50/50 dark:bg-[#181B21]' : ''
+                        className={`w-full px-3.5 py-2 text-left flex items-center justify-between gap-2 hover:bg-primary-50/60 dark:hover:bg-[#2E3440] transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer ${
+                          idx === 0 ? 'bg-gray-50/50 dark:bg-[#2E3440]/75' : ''
                         }`}
                       >
                         <div className="min-w-0">
