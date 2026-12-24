@@ -300,7 +300,7 @@ export const KpiCardUiKit: React.FC = () => {
                     'info'
                   )
                 }
-                className="kpi-container group text-left rounded-2xl border border-black/[0.12] dark:border-white/[0.10] bg-white dark:bg-[#181B21] p-4 hover:border-[#ee2e65]/40 dark:hover:border-[#ee2e65]/50 hover:shadow-[0_10px_28px_-14px_rgba(15,23,42,0.16)] transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer overflow-hidden"
+                className="kpi-container group text-left rounded-2xl border border-black/[0.12] dark:border-white/[0.10] bg-white dark:bg-[#181B21] p-4 hover:border-[#ee2e65]/40 dark:hover:border-[#ee2e65]/50 shadow-layered shadow-layered-hover cursor-pointer overflow-hidden"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-medium text-[#5A5D67] dark:text-gray-400 truncate">

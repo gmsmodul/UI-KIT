@@ -21,17 +21,17 @@ const ACCENT_TOKENS: Record<
   violet: {
     track: 'bg-[#EDE9FE]',
     thumb: 'bg-[#6852EC]',
-    thumbActive: 'bg-[#543DE2] shadow-[0_0_10px_rgba(104,82,236,0.4)]',
+    thumbActive: 'bg-[#543DE2]',
   },
   primary: {
     track: 'bg-[#FEF1F5]',
     thumb: 'bg-[#ee2e65]',
-    thumbActive: 'bg-[#C11448] shadow-[0_0_10px_rgba(238,46,101,0.4)]',
+    thumbActive: 'bg-[#C11448]',
   },
   dark: {
     track: 'bg-[#EAECEF]',
     thumb: 'bg-[#1C1D21]',
-    thumbActive: 'bg-black shadow-[0_0_10px_rgba(28,29,33,0.28)]',
+    thumbActive: 'bg-black',
   },
 };
 

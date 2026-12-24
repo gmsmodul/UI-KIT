@@ -4,13 +4,10 @@ import {
   Play,
   Pause,
   RotateCcw,
-  FastForward,
   CheckCircle2,
   Clock,
   Volume2,
   VolumeX,
-  Maximize2,
-  Sparkles,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useBottomSheetMotion } from '../../hooks/useBottomSheetMotion';

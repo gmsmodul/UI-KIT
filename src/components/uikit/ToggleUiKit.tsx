@@ -65,10 +65,10 @@ const SegmentedPillToggle: React.FC<SegmentedToggleProps> = ({
 
   const pillBg =
     color === 'dark'
-      ? 'bg-[#1C1D21] shadow-xs'
+      ? 'bg-[#1C1D21]'
       : color === 'violet'
-      ? 'bg-[#6852EC] shadow-[0_4px_12px_-3px_rgba(104,82,236,0.45)]'
-      : 'bg-[#ee2e65] shadow-[0_4px_12px_-3px_rgba(238,46,101,0.45)]';
+      ? 'bg-[#6852EC]'
+      : 'bg-[#ee2e65]';
 
   return (
     <div

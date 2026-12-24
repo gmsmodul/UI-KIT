@@ -16,6 +16,12 @@
   --color-primary-800: #9d113c;
   --color-primary-900: #831236;
   --color-primary-950: #4e051c;
+  /* Global 3-Layer Neutral Stacked Shadows (~6% black each, directional negative spread prevents side-edge clipping) */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06), 0 3px 6px -1px rgba(0, 0, 0, 0.06), 0 8px 16px -4px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 10px -2px rgba(0, 0, 0, 0.06), 0 12px 24px -6px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.06), 0 8px 16px -3px rgba(0, 0, 0, 0.06), 0 18px 34px -8px rgba(0, 0, 0, 0.06);
+  --shadow-xl: 0 2px 4px rgba(0, 0, 0, 0.06), 0 10px 20px -4px rgba(0, 0, 0, 0.06), 0 24px 44px -10px rgba(0, 0, 0, 0.06);
+  --shadow-2xl: 0 2px 6px rgba(0, 0, 0, 0.06), 0 12px 24px -4px rgba(0, 0, 0, 0.06), 0 28px 54px -12px rgba(0, 0, 0, 0.06);
 }
 
 html[data-font="figtree"] {
@@ -32,14 +38,15 @@ html[data-font="system"] {
 
 body {
   font-family: var(--font-sans);
+  line-height: 1.5;
   overscroll-behavior-y: contain;
 }
 
 /* ==========================================================================
-   375px Mobile & Touch Responsive Foundations
+   375px Mobile & Touch Responsive Foundations + 5 UI Rules Touch & Spacing
    1. Big numbers stay one-line, tabular, and size-capped
    2. Inputs >= 16px below 640px to prevent iOS Safari auto-zoom
-   3. Touch targets >= 44px strictly for coarse pointers (mouse stays dense)
+   3. Touch targets >= 44pt (iOS) / 48dp (Android) on coarse pointers
    4. Bottom bar & content safe-area padding via env(safe-area-inset-bottom)
    ========================================================================== */
 .kpi-container {
@@ -66,12 +73,235 @@ body {
   }
 }
 
+/* Small Icons with Generous Invisible Hit Areas (Web >= 24px, Touch 44pt / 48dp) */
+.icon-hit-target,
+.icon-hit-target-48 {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-hit-target::after,
+.icon-hit-target-48::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 24px;
+  min-height: 24px;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+}
+
 @media (pointer: coarse) {
   .touch-target-44,
   button[aria-haspopup="listbox"],
   nav[aria-label="UI KIT mobile navigation"] button {
     min-height: 44px;
+    min-width: 44px;
   }
+  .touch-target-48 {
+    min-height: 48px;
+    min-width: 48px;
+  }
+  .icon-hit-target::after {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .icon-hit-target-48::after {
+    min-width: 48px;
+    min-height: 48px;
+  }
+}
+
+/* 5 Spacing Rules Tokens (Scale 8/16/24, Grouping 8/24, Single Margin, Even Card Pad, 48px/8px Thumb Space) */
+:root {
+  --space-in-group: 8px;
+  --space-card: 16px;
+  --space-between-groups: 24px;
+  --space-thumb-btn: 48px;
+  --space-btn-gap: 8px;
+}
+
+.space-in-group {
+  gap: var(--space-in-group);
+}
+
+.space-between-groups {
+  gap: var(--space-between-groups);
+}
+
+.card-pad-uniform {
+  padding: 16px;
+}
+
+@media (min-width: 640px) {
+  .card-pad-uniform {
+    padding: 24px;
+  }
+}
+
+.btn-thumb-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-btn-gap);
+}
+
+.btn-thumb-48 {
+  min-height: var(--space-thumb-btn);
+  min-width: var(--space-thumb-btn);
+}
+
+/* Concentric Border Radius: R_inner = max(R_outer - border - padding, R_outer / 2) */
+:root {
+  --card-radius-outer: 16px;
+  --card-border-w: 1px;
+  --card-pad-inner: 8px;
+  --card-radius-inner: max(
+    calc(var(--card-radius-outer) - var(--card-border-w) - var(--card-pad-inner)),
+    calc(var(--card-radius-outer) / 2)
+  );
+}
+
+.card-concentric {
+  --r-outer: var(--card-radius-outer, 16px);
+  --r-border: var(--card-border-w, 1px);
+  --r-pad: var(--card-pad-inner, 8px);
+  border-radius: var(--r-outer);
+  border-width: var(--r-border);
+  padding: var(--r-pad);
+}
+
+.card-concentric-inner {
+  border-radius: max(
+    calc(var(--r-outer, 16px) - var(--r-border, 1px) - var(--r-pad, 8px)),
+    calc(var(--r-outer, 16px) / 2)
+  );
+}
+
+.card-concentric-sm {
+  --r-outer: 12px;
+  --r-border: 1px;
+  --r-pad: 4px;
+}
+
+.card-concentric-md {
+  --r-outer: 16px;
+  --r-border: 1px;
+  --r-pad: 8px;
+}
+
+.card-concentric-lg {
+  --r-outer: 24px;
+  --r-border: 1px;
+  --r-pad: 16px;
+}
+
+/* 3-Layer Stacked Shadows: Tight + Medium + Wide Soft (~6% black each, never 1 heavy blur) */
+:root {
+  --shadow-layered-sm:
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 4px 10px -2px rgba(0, 0, 0, 0.06),
+    0 12px 24px -6px rgba(0, 0, 0, 0.06);
+  --shadow-layered-md:
+    0 2px 4px rgba(0, 0, 0, 0.06),
+    0 8px 16px -3px rgba(0, 0, 0, 0.06),
+    0 18px 34px -8px rgba(0, 0, 0, 0.06);
+  --shadow-layered-lg:
+    0 2px 4px rgba(0, 0, 0, 0.06),
+    0 10px 20px -4px rgba(0, 0, 0, 0.06),
+    0 24px 44px -10px rgba(0, 0, 0, 0.06);
+  --shadow-layered-top:
+    0 -1px 2px rgba(0, 0, 0, 0.06),
+    0 -4px 10px -2px rgba(0, 0, 0, 0.06),
+    0 -12px 24px -6px rgba(0, 0, 0, 0.06);
+}
+
+.dark {
+  --shadow-sm:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.26),
+    0 3px 6px -1px rgba(0, 0, 0, 0.22),
+    0 8px 16px -4px rgba(0, 0, 0, 0.20);
+  --shadow-md:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 4px 10px -2px rgba(0, 0, 0, 0.24),
+    0 12px 24px -6px rgba(0, 0, 0, 0.22);
+  --shadow-lg:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 2px 4px rgba(0, 0, 0, 0.32),
+    0 8px 16px -3px rgba(0, 0, 0, 0.28),
+    0 18px 34px -8px rgba(0, 0, 0, 0.26);
+  --shadow-xl:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 4px rgba(0, 0, 0, 0.36),
+    0 10px 20px -4px rgba(0, 0, 0, 0.32),
+    0 24px 44px -10px rgba(0, 0, 0, 0.30);
+  --shadow-2xl:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.40),
+    0 12px 24px -4px rgba(0, 0, 0, 0.34),
+    0 28px 54px -12px rgba(0, 0, 0, 0.32);
+  --shadow-layered-sm:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 4px 10px -2px rgba(0, 0, 0, 0.24),
+    0 12px 24px -6px rgba(0, 0, 0, 0.22);
+  --shadow-layered-md:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 2px 4px rgba(0, 0, 0, 0.32),
+    0 8px 16px -3px rgba(0, 0, 0, 0.28),
+    0 18px 34px -8px rgba(0, 0, 0, 0.26);
+  --shadow-layered-lg:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 4px rgba(0, 0, 0, 0.36),
+    0 10px 20px -4px rgba(0, 0, 0, 0.32),
+    0 24px 44px -10px rgba(0, 0, 0, 0.30);
+  --shadow-layered-top:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 -1px 2px rgba(0, 0, 0, 0.28),
+    0 -4px 10px -2px rgba(0, 0, 0, 0.24),
+    0 -12px 24px -6px rgba(0, 0, 0, 0.22);
+}
+
+.shadow-layered {
+  box-shadow: var(--shadow-layered-sm);
+}
+
+.shadow-layered-hover {
+  transition: box-shadow 220ms cubic-bezier(0.23, 1, 0.32, 1), transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.shadow-layered-hover:hover {
+  box-shadow: var(--shadow-layered-md);
+}
+
+.shadow-layered-float {
+  box-shadow: var(--shadow-layered-lg);
+}
+
+.shadow-layered-top {
+  box-shadow: var(--shadow-layered-top);
+}
+
+/* High-frequency interactions (100x/day): zero entrance latency (Emil Kowalski Frequency Rule) */
+.ui-instant {
+  transition-duration: 0ms !important;
+  animation-duration: 0ms !important;
+}
+
+/* Disney Squash & Stretch tactile button press */
+.ui-press-squash {
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.ui-press-squash:active {
+  transform: scale(0.96);
 }
 
 .safe-area-pb {
@@ -313,7 +543,7 @@ body::-webkit-scrollbar-corner,
     opacity: 1;
     translate: 0 0;
     scale: 1;
-    filter: blur(0px);
+    filter: none;
   }
 }
 
@@ -328,7 +558,7 @@ body::-webkit-scrollbar-corner,
     opacity: 1;
     translate: 0 0;
     scale: 1;
-    filter: blur(0px);
+    filter: none;
   }
 }
 
@@ -357,13 +587,13 @@ body::-webkit-scrollbar-corner,
   }
   60% {
     opacity: 1;
-    filter: blur(0px);
+    filter: none;
   }
   100% {
     opacity: 1;
     translate: 0 0;
     scale: 1;
-    filter: blur(0px);
+    filter: none;
   }
 }
 
@@ -400,7 +630,7 @@ body::-webkit-scrollbar-corner,
     opacity: 1;
     translate: 0 0;
     scale: 1;
-    filter: blur(0px);
+    filter: none;
   }
 }
 
@@ -415,7 +645,7 @@ body::-webkit-scrollbar-corner,
     opacity: 1;
     translate: 0 0;
     scale: 1;
-    filter: blur(0px);
+    filter: none;
   }
 }
 
@@ -428,13 +658,13 @@ body::-webkit-scrollbar-corner,
   }
   60% {
     opacity: 1;
-    filter: blur(0px);
+    filter: none;
   }
   100% {
     opacity: 1;
     translate: 0 0;
     scale: 1;
-    filter: blur(0px);
+    filter: none;
   }
 }
 
@@ -443,7 +673,7 @@ body::-webkit-scrollbar-corner,
     opacity: 1;
     translate: 0 0;
     scale: 1 1;
-    filter: blur(0px);
+    filter: none;
   }
   100% {
     opacity: 0;
@@ -473,7 +703,7 @@ body::-webkit-scrollbar-corner,
     opacity: 1;
     translate: 0 0;
     scale: 1;
-    filter: blur(0px);
+    filter: none;
   }
 }
 
@@ -488,7 +718,7 @@ body::-webkit-scrollbar-corner,
     opacity: 1;
     translate: 0 0;
     scale: 1;
-    filter: blur(0px);
+    filter: none;
   }
 }
 
@@ -501,7 +731,7 @@ body::-webkit-scrollbar-corner,
   to {
     opacity: 1;
     translate: 0 0;
-    filter: blur(0px);
+    filter: none;
   }
 }
 
@@ -516,7 +746,7 @@ body::-webkit-scrollbar-corner,
     opacity: 1;
     translate: 0 0;
     scale: 1;
-    filter: blur(0px);
+    filter: none;
   }
 }
 
@@ -529,7 +759,7 @@ body::-webkit-scrollbar-corner,
   to {
     opacity: 1;
     translate: 0 0;
-    filter: blur(0px);
+    filter: none;
   }
 }
 
@@ -542,7 +772,7 @@ body::-webkit-scrollbar-corner,
   to {
     opacity: 1;
     translate: 0 0;
-    filter: blur(0px);
+    filter: none;
   }
 }
 
@@ -555,7 +785,7 @@ body::-webkit-scrollbar-corner,
   to {
     opacity: 1;
     translate: 0 0;
-    filter: blur(0px);
+    filter: none;
   }
 }
 
@@ -568,7 +798,7 @@ body::-webkit-scrollbar-corner,
   to {
     opacity: 1;
     translate: 0 0;
-    filter: blur(0px);
+    filter: none;
   }
 }
 
@@ -596,7 +826,7 @@ body::-webkit-scrollbar-corner,
   to {
     opacity: 1;
     scale: 1;
-    filter: blur(0px);
+    filter: none;
   }
 }
 
@@ -1019,24 +1249,30 @@ body:has([data-modal-sheet-backdrop="true"]:not([data-closing="true"])) .app-she
   animation: ui-stripes 0.85s linear infinite;
 }
 
-/* Staggered Own-Beat Section Cascade (+45ms/beat, sub-300ms) with Sensory Blur & scale(0.95) */
+/* Staggered List Cascade (40ms per row, hard-capped at <= 280ms / 300ms max) */
 .ui-stagger > * {
-  animation: ui-section-enter 220ms var(--ease-out) both;
+  animation: ui-section-enter 220ms var(--ease-out) backwards;
 }
 .ui-stagger > *:nth-child(2) {
-  animation-delay: 45ms;
+  animation-delay: 40ms;
 }
 .ui-stagger > *:nth-child(3) {
-  animation-delay: 90ms;
+  animation-delay: 80ms;
 }
 .ui-stagger > *:nth-child(4) {
-  animation-delay: 135ms;
+  animation-delay: 120ms;
 }
 .ui-stagger > *:nth-child(5) {
-  animation-delay: 180ms;
+  animation-delay: 160ms;
 }
-.ui-stagger > *:nth-child(n + 6) {
-  animation-delay: 225ms;
+.ui-stagger > *:nth-child(6) {
+  animation-delay: 200ms;
+}
+.ui-stagger > *:nth-child(7) {
+  animation-delay: 240ms;
+}
+.ui-stagger > *:nth-child(n + 8) {
+  animation-delay: 280ms;
 }
 
 /* Global Baseline Silky Motion & Zero-Jump Tactile Press (Emil Kowalski 200ms ease-out) */
@@ -1157,21 +1393,15 @@ body:has([data-modal-sheet-backdrop="true"]:not([data-closing="true"])) .app-she
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-ui-fade,
-  .animate-ui-fade-out,
-  .animate-menu-fold-up,
-  .animate-menu-fold-up > *,
-  .animate-menu-fold-down,
+  /* Pattern #8: Swap big spatial moves for calm opacity fades */
   .animate-ui-page,
   .animate-bottom-sheet,
   .animate-modal-sheet,
-  .animate-bottom-sheet > *,
-  .animate-modal-sheet > *,
-  .animate-sheet-handle,
   .animate-ui-pop,
   .animate-ui-pop-up,
   .animate-ui-pop-right,
   .animate-ui-pop-left,
+  .animate-menu-fold-up,
   .animate-ui-slide-down,
   .animate-ui-toast,
   .animate-fade-in,
@@ -1179,11 +1409,30 @@ body:has([data-modal-sheet-backdrop="true"]:not([data-closing="true"])) .app-she
   .animate-ui-drawer-right,
   .animate-ui-drawer-top,
   .animate-ui-drawer-bottom,
+  .ui-stagger > * {
+    animation: ui-fade 150ms ease-out both !important;
+    animation-delay: 0ms !important;
+    translate: none !important;
+    scale: 1 !important;
+    filter: none !important;
+  }
+
+  .animate-menu-fold-down,
+  .animate-ui-fade-out {
+    animation: ui-fade-out 110ms ease-out both !important;
+    translate: none !important;
+    scale: 1 !important;
+    filter: none !important;
+  }
+
+  .animate-menu-fold-up > *,
+  .animate-bottom-sheet > *,
+  .animate-modal-sheet > *,
+  .animate-sheet-handle,
   .animate-ui-check,
   .animate-ui-shake,
   .animate-ui-stripes,
-  .ui-skeleton-shimmer,
-  .ui-stagger > * {
+  .ui-skeleton-shimmer {
     animation: none !important;
     filter: none !important;
   }
@@ -1191,19 +1440,9 @@ body:has([data-modal-sheet-backdrop="true"]:not([data-closing="true"])) .app-she
   .app-shell-container,
   body:has([data-modal-sheet-backdrop="true"]:not([data-closing="true"])) .app-shell-container,
   .slide-indicator-thumb {
-    transition: none !important;
+    transition: opacity 150ms ease-out !important;
     scale: 1 !important;
     filter: none !important;
-  }
-
-  #root *,
-  #root *::before,
-  #root *::after,
-  .ui-kit-root *,
-  .ui-kit-root *::before,
-  .ui-kit-root *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
   }
 }
 
@@ -1303,7 +1542,7 @@ body:has([data-modal-sheet-backdrop="true"]:not([data-closing="true"])) .app-she
 ):not([class*="dark:bg-"]):not([data-dark-preserve="true"]):not([data-dark-preserve="true"] *) {
   background-color: #252a34;
   border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 22px 48px -12px rgba(0, 0, 0, 0.72);
+  box-shadow: var(--shadow-layered-md);
 }
 
 .dark .ui-kit-root :is(
@@ -1365,7 +1604,7 @@ body:has([data-modal-sheet-backdrop="true"]:not([data-closing="true"])) .app-she
 ):not([class*="dark:bg-"]):not([data-dark-preserve="true"]):not([data-dark-preserve="true"] *) {
   background-color: #252a34;
   border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 28px 64px -14px rgba(0, 0, 0, 0.78);
+  box-shadow: var(--shadow-layered-lg);
 }
 
 .dark [data-modal-sheet-backdrop="true"] > * :is(

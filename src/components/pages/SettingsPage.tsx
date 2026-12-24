@@ -26,6 +26,7 @@ import {
   resolveGradeBand,
 } from '../../data/batchDefaults';
 import { CustomSelect } from '../ui/CustomSelect';
+import { ToggleSwitch } from '../ui/ToggleSwitch';
 import { ExamAssessmentStepBuilder } from '../settings/ExamAssessmentStepBuilder';
 import {
   ACTION_BTN_DANGER_SOFT,
@@ -900,22 +901,11 @@ export const SettingsPage: React.FC = () => {
                   Siswa wajib mencapai nilai ≥ {examDraft.passingScore} selain lolos kehadiran
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() =>
-                  setGradDraft((prev) => ({ ...prev, requireExamPass: !prev.requireExamPass }))
-                }
-                className={`w-11 h-6 rounded-full transition-colors p-0.5 cursor-pointer shrink-0 ${
-                  gradDraft.requireExamPass ? 'bg-[#ee2e65]' : 'bg-black/[0.15]'
-                }`}
-                aria-label="Toggle wajib lulus KKM Exams"
-              >
-                <span
-                  className={`block w-5 h-5 rounded-full bg-white transition-transform ${
-                    gradDraft.requireExamPass ? 'translate-x-5' : 'translate-x-0'
-                  }`}
-                />
-              </button>
+              <ToggleSwitch
+                checked={gradDraft.requireExamPass}
+                onChange={(next) => setGradDraft((prev) => ({ ...prev, requireExamPass: next }))}
+                ariaLabel="Toggle wajib lulus KKM Exams"
+              />
             </div>
 
             {/* Notes */}
@@ -1178,22 +1168,11 @@ export const SettingsPage: React.FC = () => {
                     Siswa di bawah KKM dapat mengulang ujian dengan batas nilai maksimal tertentu
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setExamDraft((prev) => ({ ...prev, allowRemedial: !prev.allowRemedial }))
-                  }
-                  className={`w-11 h-6 rounded-full transition-colors p-0.5 cursor-pointer shrink-0 ${
-                    examDraft.allowRemedial ? 'bg-[#ee2e65]' : 'bg-black/[0.15]'
-                  }`}
-                  aria-label="Toggle remedial exams"
-                >
-                  <span
-                    className={`block w-5 h-5 rounded-full bg-white transition-transform ${
-                      examDraft.allowRemedial ? 'translate-x-5' : 'translate-x-0'
-                    }`}
-                  />
-                </button>
+                <ToggleSwitch
+                  checked={examDraft.allowRemedial}
+                  onChange={(next) => setExamDraft((prev) => ({ ...prev, allowRemedial: next }))}
+                  ariaLabel="Toggle remedial exams"
+                />
               </div>
 
               {examDraft.allowRemedial && (

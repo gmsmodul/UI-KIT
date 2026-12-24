@@ -460,7 +460,7 @@ export const ElasticPullToRefresh: React.FC<ElasticPullToRefreshProps> = ({
             }}
           >
             <div
-              className={`bg-white/95 backdrop-blur-xs rounded-full shadow-[0_8px_22px_-4px_rgba(238,46,101,0.42)] flex items-center transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+              className={`bg-white/95 dark:bg-[#252A34]/95 backdrop-blur-xs rounded-full shadow-layered-float flex items-center transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                 showBadgeText ? 'p-1 pr-3 gap-2' : 'p-1'
               } ${status === 'ready' ? 'scale-105' : 'scale-100'}`}
             >

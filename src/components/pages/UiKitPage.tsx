@@ -9,7 +9,7 @@ import {
   CornerDownLeft,
   RotateCcw,
   Clock,
-  Sparkles,
+  Compass,
   Minus,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -48,6 +48,50 @@ interface SearchResultEntry {
   score: number;
 }
 
+class UiKitCanvasErrorBoundary extends React.Component<
+  { resetKey: string; children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { resetKey: string; children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  componentDidUpdate(prevProps: { resetKey: string }) {
+    if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
+      this.setState({ hasError: false });
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="rounded-2xl border border-gray-300 dark:border-white/[0.12] bg-gray-50/70 dark:bg-[#181B21] p-6 text-center space-y-3">
+          <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+            Gagal memuat pratinjau komponen ini.
+          </p>
+          <p className="text-xs text-gray-600 dark:text-gray-400">
+            Coba muat ulang bagian ini untuk menampilkan ulang konten komponen.
+          </p>
+          <button
+            type="button"
+            onClick={() => this.setState({ hasError: false })}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#ee2e65] hover:bg-[#d82256] text-white text-xs font-semibold cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Muat Ulang</span>
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 const FLAT_UI_ORDER = UI_KIT_CATALOG.flatMap((g) =>
   g.items.map((item) => `${g.id}::${item.label}`)
 );
@@ -69,10 +113,13 @@ export const UiKitPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchDropdownOpen, setSearchDropdownOpen] = useState(false);
   const [isSearchLoading, setIsSearchLoading] = useState(false);
+  const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
   const [recentSearches, setRecentSearches] = useState<RecentSearchEntry[]>(() =>
     loadRecentSearches()
   );
 
+  const pageRootRef = useRef<HTMLDivElement>(null);
+  const lastNavKeyRef = useRef(`${uiCategory}::${uiSubJump}`);
   const sidebarScrollRef = useRef<HTMLDivElement>(null);
   const sidebarListRef = useRef<HTMLDivElement>(null);
   const activeSidebarBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -113,20 +160,53 @@ export const UiKitPage: React.FC = () => {
     scheduleIdleUiKitPreload();
   }, [uiCategory]);
 
-  // Smoothly scroll to targeted section when triggered from Header/Mobile search or updates
+  // Scroll cleanly to top ONLY when switching category/item without a target section,
+  // and wait for lazy-mounted section IDs without ever bouncing back to top on clearUiTargetSection.
   useEffect(() => {
-    const id = window.setTimeout(() => {
-      if (uiTargetSectionId) {
+    const navKey = `${uiCategory}::${uiSubJump}`;
+    const navChanged = lastNavKeyRef.current !== navKey;
+    lastNavKeyRef.current = navKey;
+
+    if (uiTargetSectionId) {
+      setActiveSectionId(uiTargetSectionId);
+      let cancelled = false;
+      let attempts = 0;
+      let timerId: number | null = null;
+
+      const tryScrollToSection = () => {
+        if (cancelled) return;
         const el = document.getElementById(uiTargetSectionId);
         if (el) {
           el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          clearUiTargetSection();
+          return;
         }
-        clearUiTargetSection();
-      } else {
-        canvasTopRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    }, 80);
-    return () => window.clearTimeout(id);
+        attempts += 1;
+        if (attempts < 40) {
+          timerId = window.setTimeout(tryScrollToSection, 60);
+        } else {
+          clearUiTargetSection();
+        }
+      };
+
+      timerId = window.setTimeout(tryScrollToSection, 50);
+      return () => {
+        cancelled = true;
+        if (timerId !== null) window.clearTimeout(timerId);
+      };
+    }
+
+    if (navChanged) {
+      setActiveSectionId(null);
+      const id = window.setTimeout(() => {
+        if (window.innerWidth >= 768) {
+          canvasTopRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          pageRootRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 40);
+      return () => window.clearTimeout(id);
+    }
   }, [uiCategory, uiSubJump, uiTargetSectionId, clearUiTargetSection]);
 
   // Keyboard shortcut: '/' focuses search, 'Escape' closes dropdown
@@ -162,17 +242,9 @@ export const UiKitPage: React.FC = () => {
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
-  // Brief shimmer skeleton feedback while typing a search query
+  // Frequency Rule (100x/day = 0ms): local catalog filtering answers immediately without artificial shimmer lag
   useEffect(() => {
-    if (!normalizedQuery) {
-      setIsSearchLoading(false);
-      return;
-    }
-    setIsSearchLoading(true);
-    const timer = window.setTimeout(() => {
-      setIsSearchLoading(false);
-    }, 180);
-    return () => window.clearTimeout(timer);
+    setIsSearchLoading(false);
   }, [normalizedQuery]);
 
   // Keep recent searches synced when dropdown opens (e.g. if updated from mobile sheet)
@@ -309,6 +381,20 @@ export const UiKitPage: React.FC = () => {
         })
       );
     }
+
+    // If clicking a sub-section on the already-active component, scroll directly without resetting view
+    if (targetSectionId && groupId === uiCategory && subLabel === uiSubJump) {
+      setActiveSectionId(targetSectionId);
+      const el = document.getElementById(targetSectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        selectUiNode(groupId, subLabel, targetSectionId);
+      }
+      setSearchDropdownOpen(false);
+      return;
+    }
+
     selectUiNode(groupId, subLabel, targetSectionId);
     setSearchDropdownOpen(false);
   };
@@ -331,19 +417,22 @@ export const UiKitPage: React.FC = () => {
   const activeGroup = UI_KIT_CATALOG.find((g) => g.id === uiCategory) || UI_KIT_CATALOG[0];
 
   return (
-    <div className="ui-kit-root flex-1 min-h-0 flex flex-col overflow-y-auto md:overflow-hidden p-5 sm:p-7 gap-5 bg-white dark:bg-[#121418] transition-colors duration-200">
+    <div
+      ref={pageRootRef}
+      className="ui-kit-root flex-1 min-h-0 flex flex-col overflow-y-auto md:overflow-hidden p-4 sm:p-6 gap-6 bg-white dark:bg-[#121418] transition-colors duration-200"
+    >
       {/* Header Bar with Integrated UI Element Search */}
       <div className="shrink-0 flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-gray-200 dark:border-white/[0.08]">
         <div className="hidden md:block">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#ee2e65] mb-0.5">
-            {activeGroup.categoryTitle}
+          <div className="text-xs font-medium text-[#9D113C] dark:text-[#fbc2d4] mb-0.5">
+            {activeGroup.label.replace(/^\d+\.\s*/, '')}
           </div>
           <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-gray-900 dark:text-[#F3F4F6]">
             {activeGroup.label}
           </h1>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 no-print">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 no-print">
           {/* Quick Search Bar with Live Dropdown */}
           <div ref={searchWrapperRef} className="relative w-full sm:w-72 lg:w-80">
             {isSearchLoading ? (
@@ -392,7 +481,7 @@ export const UiKitPage: React.FC = () => {
                   searchInputRef.current?.focus();
                 }}
                 aria-label="Hapus pencarian"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/[0.08] cursor-pointer"
+                className="touch-target-44 absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/[0.08] flex items-center justify-center cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -404,21 +493,21 @@ export const UiKitPage: React.FC = () => {
 
             {/* Quick-Jump Search Results, Recent Search & Suggestion Search Popover */}
             {searchDropdownOpen && (
-              <div className="animate-ui-pop absolute left-0 right-0 top-full mt-1.5 bg-white/95 dark:bg-[#252A34]/95 backdrop-blur-md border border-gray-300 dark:border-white/[0.14] rounded-xl shadow-[0_16px_36px_-10px_rgba(15,23,42,0.16)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_24px_54px_-12px_rgba(0,0,0,0.75)] z-40 overflow-hidden max-h-96 overflow-y-auto custom-sidebar-scrollbar">
+              <div className="animate-ui-pop absolute left-0 right-0 top-full mt-1.5 bg-white/95 dark:bg-[#252A34]/95 backdrop-blur-md border border-gray-300 dark:border-white/[0.14] rounded-xl shadow-layered-float z-40 overflow-hidden max-h-96 overflow-y-auto custom-sidebar-scrollbar">
                 {!normalizedQuery ? (
                   <div className="p-2.5 space-y-3">
                     {/* Recent Searches */}
                     <div className="space-y-1.5">
                       <div className="px-1.5 flex items-center justify-between text-[11px] font-semibold text-gray-500 dark:text-gray-400">
                         <span className="inline-flex items-center gap-1.5">
-                          <Clock className="w-3 h-3 text-gray-400" />
+                          <Clock className="w-3 h-3 text-gray-500 dark:text-gray-400" />
                           <span>Pencarian Terakhir</span>
                         </span>
                         {recentSearches.length > 0 && (
                           <button
                             type="button"
                             onClick={() => setRecentSearches(clearRecentSearches())}
-                            className="inline-flex items-center gap-1 text-[11px] font-medium text-gray-500 hover:text-[#ee2e65] transition-colors cursor-pointer"
+                            className="touch-target-44 inline-flex items-center justify-center gap-1 text-[11px] font-medium text-gray-600 dark:text-gray-300 hover:text-[#9D113C] dark:hover:text-[#f895b5] transition-colors cursor-pointer"
                           >
                             <Minus className="w-3 h-3" />
                             <span>Hapus</span>
@@ -457,7 +546,7 @@ export const UiKitPage: React.FC = () => {
                                 }}
                                 className="flex-1 min-w-0 px-2.5 py-1.5 text-left flex items-center gap-2 cursor-pointer"
                               >
-                                <Clock className="w-3.5 h-3.5 text-gray-400 group-hover:text-[#ee2e65] shrink-0" />
+                                <Clock className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400 group-hover:text-[#9D113C] dark:group-hover:text-[#f895b5] shrink-0" />
                                 <div className="min-w-0 flex-1">
                                   <div className="text-xs font-medium text-gray-800 dark:text-gray-100 truncate">
                                     {rec.query}
@@ -478,7 +567,7 @@ export const UiKitPage: React.FC = () => {
                                   e.stopPropagation();
                                   setRecentSearches(removeRecentSearch(rec.id));
                                 }}
-                                className="p-1 rounded-md text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/[0.08] cursor-pointer shrink-0"
+                                className="touch-target-44 p-1 rounded-md text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/[0.08] flex items-center justify-center cursor-pointer shrink-0"
                               >
                                 <X className="w-3 h-3" />
                               </button>
@@ -490,9 +579,9 @@ export const UiKitPage: React.FC = () => {
 
                     {/* Suggestion Searches */}
                     <div className="space-y-1.5 pt-2 border-t border-gray-200/80 dark:border-white/[0.08]">
-                      <div className="px-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-gray-500 dark:text-gray-400">
-                        <Sparkles className="w-3 h-3 text-[#ee2e65]" />
-                        <span>Saran Pencarian</span>
+                      <div className="px-1.5 flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400">
+                        <Compass className="w-3.5 h-3.5 text-[#ee2e65]" />
+                        <span>Saran pencarian</span>
                       </div>
                       <div className="flex flex-wrap gap-1.5 px-1">
                         {UI_SUGGESTION_SEARCHES.map((sug) => (
@@ -563,7 +652,7 @@ export const UiKitPage: React.FC = () => {
                             sectionTitle: res.section?.title,
                           })
                         }
-                        className={`w-full px-3.5 py-2 text-left flex items-center justify-between gap-2 hover:bg-primary-50/60 dark:hover:bg-[#2E3440] transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer ${
+                        className={`w-full px-3.5 py-2 text-left flex items-center justify-between gap-2 hover:bg-primary-50/60 dark:hover:bg-[#2E3440] transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer ${
                           idx === 0 ? 'bg-gray-50/50 dark:bg-[#2E3440]/75' : ''
                         }`}
                       >
@@ -575,7 +664,7 @@ export const UiKitPage: React.FC = () => {
                             {res.groupLabel} / {res.itemLabel}
                           </div>
                         </div>
-                        <span className="text-[11px] font-medium text-primary-600 dark:text-[#f45d8e] shrink-0">
+                        <span className="text-[11px] font-semibold text-[#9D113C] dark:text-[#f895b5] shrink-0">
                           {res.section ? 'Bagian' : 'Komponen'}
                         </span>
                       </button>
@@ -588,7 +677,7 @@ export const UiKitPage: React.FC = () => {
 
           <button
             onClick={handleExportUiKitPdf}
-            className="touch-target-44 group self-end sm:self-auto flex items-center justify-center gap-1.5 sm:gap-2 bg-[#ee2e65] hover:bg-[#d82256] text-white text-sm font-medium px-3.5 sm:px-4 h-9 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="touch-target-44 group self-end sm:self-auto flex items-center justify-center gap-1.5 sm:gap-2 bg-[#ee2e65] hover:bg-[#d82256] text-white text-sm font-medium px-3.5 sm:px-4 h-9 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <Download className="w-4 h-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-y-0.5" />
             <span className="sm:hidden">Export</span>
@@ -648,7 +737,7 @@ export const UiKitPage: React.FC = () => {
               </button>
             </div>
           ) : (
-            <div ref={sidebarListRef} className="relative space-y-5">
+            <div ref={sidebarListRef} className="relative space-y-6">
               <span
                 aria-hidden="true"
                 className={`pointer-events-none absolute left-0 right-0 top-0 rounded-lg bg-[#FEF1F5]/90 dark:bg-[#ee2e65]/15 shadow-[inset_2px_0_0_#ee2e65] transition-[transform,height,opacity] duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
@@ -662,18 +751,18 @@ export const UiKitPage: React.FC = () => {
               {filteredCatalog.map((group) => {
                 const isGroupActive = uiCategory === group.id;
                 return (
-                  <div key={group.id} className="relative z-10 space-y-1.5">
+                  <div key={group.id} className="relative z-10 space-y-2">
                     <button
                       type="button"
                       onClick={() =>
                         handleSelectMultimediaNode(group.id, group.matchedItems[0].item.label)
                       }
-                      className="w-full flex items-center justify-between px-2 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] text-left cursor-pointer select-none"
+                      className="w-full flex items-center justify-between px-2 text-xs font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] text-left cursor-pointer select-none"
                     >
-                      <span className={`transition-colors duration-200 ${isGroupActive ? 'text-[#ee2e65]' : ''}`}>
-                        {group.categoryTitle}
+                      <span className={`transition-colors duration-200 ${isGroupActive ? 'text-[#9D113C] dark:text-[#fbc2d4] font-semibold' : ''}`}>
+                        {group.label.replace(/^\d+\.\s*/, '')}
                       </span>
-                      <span className="text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 tabular-nums">
+                      <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400 tabular-nums">
                         {group.matchedItems.length}
                       </span>
                     </button>
@@ -681,17 +770,18 @@ export const UiKitPage: React.FC = () => {
                     <div className="flex flex-col space-y-0.5">
                       {group.matchedItems.map(({ item, matchedSections }) => {
                         const isSubActive = uiSubJump === item.label && uiCategory === group.id;
+                        const visibleSubSections = normalizedQuery
+                          ? matchedSections
+                          : isSubActive && item.sections && item.sections.length > 1
+                          ? item.sections
+                          : [];
                         return (
                           <div key={item.label} className="space-y-0.5">
                             <button
                               ref={isSubActive ? activeSidebarBtnRef : undefined}
                               type="button"
                               onClick={() => {
-                                handleSelectMultimediaNode(
-                                  group.id,
-                                  item.label,
-                                  matchedSections[0]?.id
-                                );
+                                handleSelectMultimediaNode(group.id, item.label);
                                 if (window.innerWidth < 768) {
                                   setMobileTocOpen(false);
                                 }
@@ -709,23 +799,30 @@ export const UiKitPage: React.FC = () => {
                               <span>{item.label}</span>
                             </button>
 
-                            {normalizedQuery && matchedSections.length > 0 && (
+                            {visibleSubSections.length > 0 && (
                               <div className="pl-3 flex flex-col space-y-0.5 border-l border-[#FBC2D4] dark:border-[#ee2e65]/40 ml-2.5 animate-ui-slide-down">
-                                {matchedSections.map((sec) => (
-                                  <button
-                                    key={sec.id}
-                                    type="button"
-                                    onClick={() => {
-                                      handleSelectMultimediaNode(group.id, item.label, sec.id);
-                                      if (window.innerWidth < 768) {
-                                        setMobileTocOpen(false);
-                                      }
-                                    }}
-                                    className="text-left text-xs text-gray-500 dark:text-gray-400 hover:text-[#ee2e65] transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] py-0.5 px-1.5 rounded hover:bg-[#FEF1F5]/60 dark:hover:bg-[#1B1E24] cursor-pointer truncate"
-                                  >
-                                    {sec.title}
-                                  </button>
-                                ))}
+                                {visibleSubSections.map((sec) => {
+                                  const isSecActive = isSubActive && activeSectionId === sec.id;
+                                  return (
+                                    <button
+                                      key={sec.id}
+                                      type="button"
+                                      onClick={() => {
+                                        handleSelectMultimediaNode(group.id, item.label, sec.id);
+                                        if (window.innerWidth < 768) {
+                                          setMobileTocOpen(false);
+                                        }
+                                      }}
+                                      className={`text-left text-xs transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] py-1 px-2 rounded-md cursor-pointer truncate ${
+                                        isSecActive
+                                          ? 'font-semibold text-[#9D113C] dark:text-[#fbc2d4] bg-[#FEF1F5]/80 dark:bg-[#ee2e65]/15'
+                                          : 'text-gray-600 dark:text-gray-400 hover:text-[#9D113C] dark:hover:text-[#f895b5] hover:bg-[#FEF1F5]/60 dark:hover:bg-[#1B1E24]'
+                                      }`}
+                                    >
+                                      {sec.title}
+                                    </button>
+                                  );
+                                })}
                               </div>
                             )}
                           </div>
@@ -742,22 +839,22 @@ export const UiKitPage: React.FC = () => {
         {/* Right Showcase Canvas with Responsive PageTransition Motion */}
         <div
           ref={canvasTopRef}
-          className="md:col-span-8 lg:col-span-9 xl:col-span-9 md:h-full md:overflow-y-auto custom-sidebar-scrollbar md:pr-2 space-y-5 min-w-0 pb-[calc(1.75rem+env(safe-area-inset-bottom,0px))] md:pb-4"
+          className="relative md:col-span-8 lg:col-span-9 xl:col-span-9 md:h-full md:overflow-y-auto custom-sidebar-scrollbar px-3 sm:px-5 md:px-6 space-y-6 min-w-0 pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] md:pb-16"
         >
           {/* Minimalist Unboxed Breadcrumb & Prev/Next Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-gray-200 dark:border-white/[0.08] no-print">
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-gray-200 dark:border-white/[0.08] no-print">
             <div className="text-xs text-gray-600 dark:text-gray-400 flex items-center gap-2">
               <span>{activeGroup.label}</span>
               <span className="text-gray-500 dark:text-gray-500">/</span>
               <span className="text-gray-900 dark:text-[#F3F4F6] font-semibold">{uiSubJump}</span>
             </div>
 
-            <div className="flex items-center gap-1.5 text-xs">
+            <div className="flex items-center gap-2 text-xs">
               <button
                 type="button"
                 disabled={currentIdx <= 0}
                 onClick={() => handleStep(-1)}
-                className="group px-3 py-1.5 rounded-full border border-gray-300 dark:border-white/[0.12] bg-white dark:bg-[#181B21] text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#1B1E24] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer font-medium transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] whitespace-nowrap"
+                className="group px-3 py-1.5 rounded-lg border border-gray-300 dark:border-white/[0.12] bg-white dark:bg-[#181B21] text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#1B1E24] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer font-medium transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] whitespace-nowrap"
               >
                 <ChevronLeft className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:-translate-x-0.5" />
                 <span className="sm:hidden">Prev</span>
@@ -767,7 +864,7 @@ export const UiKitPage: React.FC = () => {
                 type="button"
                 disabled={currentIdx >= flatItems.length - 1}
                 onClick={() => handleStep(1)}
-                className="group px-3 py-1.5 rounded-full border border-gray-300 dark:border-white/[0.12] bg-white dark:bg-[#181B21] text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#1B1E24] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer font-medium transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] whitespace-nowrap"
+                className="group px-3 py-1.5 rounded-lg border border-gray-300 dark:border-white/[0.12] bg-white dark:bg-[#181B21] text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#1B1E24] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer font-medium transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] whitespace-nowrap"
               >
                 <span className="sm:hidden">Next</span>
                 <span className="hidden sm:inline">Berikutnya</span>
@@ -776,25 +873,27 @@ export const UiKitPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Render active category + item inside directional PageTransition with layout-matched skeleton fallback */}
-          <PageTransition
-            transitionKey={`${uiCategory}-${uiSubJump}`}
-            directionOverride={itemDirection}
-            scrollResetOnChange={false}
-          >
+          {/* Render active category + item with Suspense outside PageTransition so lazy chunks never stall invisible */}
+          <UiKitCanvasErrorBoundary resetKey={`${uiCategory}-${uiSubJump}`}>
             <Suspense fallback={<UiKitCategorySkeleton />}>
-              {uiCategory === 'utilities' && <LazyUtilitiesUiKit activeSubJump={uiSubJump} />}
-              {uiCategory === 'datadisplay' && <LazyDataDisplayUiKit activeSubJump={uiSubJump} />}
-              {uiCategory === 'dataentry' && <LazyDataEntryUiKit activeSubJump={uiSubJump} />}
-              {uiCategory === 'feedback' && <LazyFeedbackUiKit activeSubJump={uiSubJump} />}
-              {uiCategory === 'tables' && <LazyTableUiKit activeSubJump={uiSubJump} />}
-              {['charts', 'maps', 'navigation', 'behavioral', 'layout'].includes(uiCategory) && (
-                <LazyOtherMultimediaUiKit activeSubJump={uiSubJump} category={uiCategory as any} />
-              )}
-              {uiCategory === 'authstate' && <LazyAuthStateUiKit activeSubJump={uiSubJump} />}
-              {uiCategory === 'mobilekit' && <LazyMobileUiKit activeSubJump={uiSubJump} />}
+              <PageTransition
+                transitionKey={`${uiCategory}-${uiSubJump}`}
+                directionOverride={itemDirection}
+                scrollResetOnChange={false}
+              >
+                {uiCategory === 'utilities' && <LazyUtilitiesUiKit activeSubJump={uiSubJump} />}
+                {uiCategory === 'datadisplay' && <LazyDataDisplayUiKit activeSubJump={uiSubJump} />}
+                {uiCategory === 'dataentry' && <LazyDataEntryUiKit activeSubJump={uiSubJump} />}
+                {uiCategory === 'feedback' && <LazyFeedbackUiKit activeSubJump={uiSubJump} />}
+                {uiCategory === 'tables' && <LazyTableUiKit activeSubJump={uiSubJump} />}
+                {['charts', 'maps', 'navigation', 'behavioral', 'layout'].includes(uiCategory) && (
+                  <LazyOtherMultimediaUiKit activeSubJump={uiSubJump} category={uiCategory as any} />
+                )}
+                {uiCategory === 'authstate' && <LazyAuthStateUiKit activeSubJump={uiSubJump} />}
+                {uiCategory === 'mobilekit' && <LazyMobileUiKit activeSubJump={uiSubJump} />}
+              </PageTransition>
             </Suspense>
-          </PageTransition>
+          </UiKitCanvasErrorBoundary>
         </div>
       </div>
     </div>

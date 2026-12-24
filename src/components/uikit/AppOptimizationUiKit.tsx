@@ -17,6 +17,7 @@ import {
 import { UiDocPage, UiDocSection } from './UiDocBlock';
 import { UiSkeleton, UiSkeletonGroup } from '../ui/UiSkeleton';
 import { useApp } from '../../context/AppContext';
+import { AppSpeedChecklistSection } from './AppSpeedChecklistUiKit';
 
 interface TaskOptItem {
   id: string;
@@ -139,8 +140,9 @@ export const AppOptimizationUiKit: React.FC = () => {
   return (
     <UiDocPage
       title="App Optimization"
-      description="5 pola optimasi inti agar aplikasi terasa responsif seperti produk matang: Optimistic UI, Shimmer Skeletons, Preload & Cache-First SWR, Tactile Tap Feedback tanpa layout jump, dan Offline Queue Auto-Sync."
+      description="Checklist kecepatan aplikasi (FAST) lengkap dengan prompt perbaikan siap salin, plus 5 pola optimasi inti: Optimistic UI, Shimmer Skeletons, Preload & Cache-First SWR, Tactile Tap Feedback tanpa layout jump, dan Offline Queue Auto-Sync."
       subLinks={[
+        { id: 'opt-speed-checklist', label: '0. Speed Checklist (FAST)' },
         { id: 'opt-optimistic', label: '1. Optimistic UI' },
         { id: 'opt-skeletons', label: '2. Shimmer Skeletons' },
         { id: 'opt-cache', label: '3. Preload & Cache SWR' },
@@ -148,6 +150,9 @@ export const AppOptimizationUiKit: React.FC = () => {
         { id: 'opt-offline', label: '5. Offline Sync Queue' },
       ]}
     >
+      {/* 0. APP SPEED CHECKLIST (FAST + COPYABLE FIX PROMPTS) */}
+      <AppSpeedChecklistSection />
+
       {/* 1. OPTIMISTIC UI UPDATES */}
       <UiDocSection
         id="opt-optimistic"

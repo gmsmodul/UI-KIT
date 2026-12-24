@@ -2,11 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Bell,
-  MessageSquare,
   Search,
-  Library,
   Calendar,
-  BookOpen,
   Users,
   Award,
   Layers,
@@ -1094,7 +1091,7 @@ export const MobileUiKit: React.FC<MobileUiKitProps> = ({ activeSubJump }) => {
                       initial={{ y: 40, opacity: 0, filter: 'blur(3px)' }}
                       animate={{ y: 0, opacity: 1, filter: 'blur(0px)', transition: { type: 'spring', stiffness: 380, damping: 28 } }}
                       exit={{ y: 36, opacity: 0, filter: 'blur(2px)', transition: { duration: 0.16, ease: [0.23, 1, 0.32, 1] } }}
-                      className="absolute inset-x-4 bottom-2 bg-white dark:bg-[#252A34] rounded-t-[20px] p-3 shadow-xl dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_18px_40px_-10px_rgba(0,0,0,0.75)] border border-black/[0.14] dark:border-white/[0.14] flex items-center justify-between"
+                      className="absolute inset-x-4 bottom-2 bg-white dark:bg-[#252A34] rounded-t-[20px] p-3 shadow-layered-top border border-black/[0.14] dark:border-white/[0.14] flex items-center justify-between"
                     >
                       <span className="text-[11px] font-semibold text-[#1C1D21] dark:text-[#F3F4F6]">
                         Bottom Sheet Aktif
@@ -1128,7 +1125,7 @@ export const MobileUiKit: React.FC<MobileUiKitProps> = ({ activeSubJump }) => {
             codeSnippet={`createPortal(\n  <div style={{ top, left: 12, right: 12 }} className="fixed bg-white rounded-[24px] shadow-2xl p-4 z-[9999]">\n    <NotificationsHeader />\n    <SegmentedFilter />\n    <NotificationCards />\n  </div>,\n  document.body\n)`}
           >
             <div className="bg-[#E8EAEE] rounded-2xl p-4 sm:p-6 flex justify-center">
-              <div className="w-full max-w-[352px] bg-white rounded-[24px] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.2)] border border-black/[0.14] p-4 space-y-3">
+              <div className="w-full max-w-[352px] bg-white rounded-[24px] shadow-layered-float border border-black/[0.14] p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-[15px] font-semibold text-[#1C1D21]">Notifications</span>

@@ -230,7 +230,7 @@ export const SplitFilterButton: React.FC<SplitFilterButtonProps> = ({
             }}
             className={`${
               coords.openUp ? 'animate-ui-pop-up' : 'animate-ui-pop'
-            } bg-white/95 dark:bg-[#252A34]/95 backdrop-blur-md rounded-2xl border border-black/[0.14] dark:border-white/[0.14] shadow-[0_16px_38px_-10px_rgba(15,23,42,0.18)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_22px_48px_-12px_rgba(0,0,0,0.72)] p-1.5 z-[9999] max-h-64 overflow-y-auto space-y-0.5`}
+            } bg-white/95 dark:bg-[#252A34]/95 backdrop-blur-md rounded-2xl border border-black/[0.14] dark:border-white/[0.14] shadow-layered-float p-1.5 z-[9999] max-h-64 overflow-y-auto space-y-0.5`}
           >
             {options.map((opt) => {
               const isSelected = opt.value === value;

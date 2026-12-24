@@ -101,7 +101,7 @@ export const LoadingAnimationsUiKit: React.FC = () => {
           {/* Dark macOS Showcase Window matching the reel layout */}
           <div
             data-dark-preserve="true"
-            className="rounded-2xl overflow-hidden border border-gray-900/90 dark:border-white/[0.12] bg-[#121418] shadow-[0_20px_50px_-16px_rgba(15,23,42,0.45)] dark:shadow-[0_24px_56px_-16px_rgba(0,0,0,0.75)]"
+            className="rounded-2xl overflow-hidden border border-gray-900/90 dark:border-white/[0.12] bg-[#121418] shadow-layered-float"
           >
             {/* Window Titlebar */}
             <div className="px-4 py-3 bg-[#1B1E24] border-b border-white/[0.07] flex items-center justify-between gap-3">

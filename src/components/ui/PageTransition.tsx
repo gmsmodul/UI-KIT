@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { PageId } from '../../types';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { playUiMotionSound } from '../../utils/uiMotionSound';
@@ -73,13 +73,22 @@ interface PageTransitionProps {
 interface TransitionCustom {
   direction: 1 | -1;
   isMobile: boolean;
+  reduced: boolean;
 }
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 const pageVariants = {
-  enter: ({ direction, isMobile }: TransitionCustom) =>
-    isMobile
+  enter: ({ direction, isMobile, reduced }: TransitionCustom) =>
+    reduced
+      ? {
+          opacity: 0,
+          x: 0,
+          y: 0,
+          scale: 1,
+          filter: 'none',
+        }
+      : isMobile
       ? {
           opacity: 0,
           x: direction * 24,
@@ -94,22 +103,38 @@ const pageVariants = {
           scale: 0.95,
           filter: 'blur(4px)',
         },
-  center: {
-    opacity: 1,
-    x: 0,
-    y: 0,
-    scale: 1,
-    filter: 'blur(0px)',
-    transition: {
-      x: { type: 'spring' as const, stiffness: 420, damping: 28, mass: 0.8 },
-      y: { type: 'spring' as const, stiffness: 420, damping: 28, mass: 0.8 },
-      scale: { type: 'spring' as const, stiffness: 420, damping: 26, mass: 0.8 },
-      opacity: { duration: 0.18, ease: EASE_OUT },
-      filter: { duration: 0.2, ease: EASE_OUT },
-    },
-  },
-  exit: ({ direction, isMobile }: TransitionCustom) =>
-    isMobile
+  center: ({ reduced }: TransitionCustom) =>
+    reduced
+      ? {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          scale: 1,
+          filter: 'none',
+          transition: { opacity: { duration: 0.16, ease: EASE_OUT } },
+        }
+      : {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          scale: 1,
+          filter: 'none',
+          transition: {
+            x: { type: 'spring' as const, stiffness: 420, damping: 28, mass: 0.8 },
+            y: { type: 'spring' as const, stiffness: 420, damping: 28, mass: 0.8 },
+            scale: { type: 'spring' as const, stiffness: 420, damping: 26, mass: 0.8 },
+            opacity: { duration: 0.18, ease: EASE_OUT },
+            filter: { duration: 0.2, ease: EASE_OUT },
+          },
+        },
+  exit: ({ direction, isMobile, reduced }: TransitionCustom) =>
+    reduced
+      ? {
+          opacity: 0,
+          pointerEvents: 'none' as const,
+          transition: { opacity: { duration: 0.11, ease: EASE_OUT } },
+        }
+      : isMobile
       ? {
           opacity: 0,
           x: direction * -18,
@@ -118,10 +143,10 @@ const pageVariants = {
           filter: 'blur(2px)',
           pointerEvents: 'none' as const,
           transition: {
-            x: { duration: 0.18, ease: EASE_OUT },
-            scale: { duration: 0.18, ease: EASE_OUT },
-            opacity: { duration: 0.15, ease: EASE_OUT },
-            filter: { duration: 0.15, ease: EASE_OUT },
+            x: { duration: 0.14, ease: EASE_OUT },
+            scale: { duration: 0.14, ease: EASE_OUT },
+            opacity: { duration: 0.12, ease: EASE_OUT },
+            filter: { duration: 0.12, ease: EASE_OUT },
           },
         }
       : {
@@ -132,10 +157,10 @@ const pageVariants = {
           filter: 'blur(2px)',
           pointerEvents: 'none' as const,
           transition: {
-            y: { duration: 0.18, ease: EASE_OUT },
-            scale: { duration: 0.18, ease: EASE_OUT },
-            opacity: { duration: 0.15, ease: EASE_OUT },
-            filter: { duration: 0.15, ease: EASE_OUT },
+            y: { duration: 0.14, ease: EASE_OUT },
+            scale: { duration: 0.14, ease: EASE_OUT },
+            opacity: { duration: 0.12, ease: EASE_OUT },
+            filter: { duration: 0.12, ease: EASE_OUT },
           },
         },
 };
@@ -150,9 +175,15 @@ export const PageTransition: React.FC<PageTransitionProps> = ({
   children,
 }) => {
   const isMobile = useIsMobile();
+  const prefersReduced = Boolean(useReducedMotion());
   const key = transitionKey ?? activePage;
   const direction = directionOverride ?? getPageDirection(prevPage, activePage, isMobile);
   const prevKeyRef = useRef(key);
+  const hasMountedRef = useRef(false);
+
+  useEffect(() => {
+    hasMountedRef.current = true;
+  }, []);
 
   useEffect(() => {
     if (scrollResetOnChange && isMobile && typeof window !== 'undefined' && window.scrollY > 0) {
@@ -161,25 +192,21 @@ export const PageTransition: React.FC<PageTransitionProps> = ({
   }, [key, isMobile, scrollResetOnChange]);
 
   return (
-    <AnimatePresence mode="popLayout" initial={false} custom={{ direction, isMobile }}>
-      <motion.div
-        key={key}
-        custom={{ direction, isMobile }}
-        variants={pageVariants}
-        initial="enter"
-        animate="center"
-        exit="exit"
-        onAnimationComplete={(definition) => {
-          if (definition === 'center' && prevKeyRef.current !== key) {
-            prevKeyRef.current = key;
-            playUiMotionSound('land', true);
-          }
-        }}
-        style={{ willChange: 'transform, opacity, filter' }}
-        className={className}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <motion.div
+      key={key}
+      custom={{ direction, isMobile, reduced: prefersReduced }}
+      variants={pageVariants}
+      initial={hasMountedRef.current ? 'enter' : false}
+      animate="center"
+      onAnimationComplete={(definition) => {
+        if (definition === 'center' && prevKeyRef.current !== key) {
+          prevKeyRef.current = key;
+          playUiMotionSound('land', true);
+        }
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
   );
 };

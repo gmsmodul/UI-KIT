@@ -95,11 +95,11 @@ const DockPreview: React.FC<{
     <div className="w-full max-w-[352px] flex items-center gap-2">
       <div
         ref={barRef}
-        className="relative flex-1 bg-white rounded-full p-1 shadow-[0_10px_28px_-8px_rgba(15,23,42,0.16)] border border-black/[0.14] flex items-center justify-between"
+        className="relative flex-1 bg-white rounded-full p-1 shadow-layered-float border border-black/[0.14] flex items-center justify-between"
       >
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[#ee2e65] shadow-[0_5px_14px_-4px_rgba(238,46,101,0.55)] transition-[transform,width,opacity] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          className={`pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[#ee2e65] transition-[transform,width,opacity] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
             indicator.ready ? 'opacity-100' : 'opacity-0'
           }`}
           style={{
@@ -165,7 +165,7 @@ const DockPreview: React.FC<{
         type="button"
         aria-label="Mobile quick search"
         onClick={onSearchClick}
-        className="w-12 h-12 shrink-0 rounded-full bg-white shadow-[0_10px_28px_-8px_rgba(15,23,42,0.16)] border border-black/[0.14] flex items-center justify-center text-[#1C1D21] hover:text-[#ee2e65] active:scale-95 transition-all cursor-pointer"
+        className="w-12 h-12 shrink-0 rounded-full bg-white shadow-layered-float border border-black/[0.14] flex items-center justify-center text-[#1C1D21] hover:text-[#ee2e65] active:scale-95 transition-all cursor-pointer"
       >
         <Search className="w-[18px] h-[18px] stroke-[2px]" />
       </button>
@@ -382,7 +382,7 @@ export const MobileNavUiKitDemo: React.FC = () => {
         >
           {drawerOpen && (
             <div
-              className={`w-full max-w-[272px] bg-white rounded-[24px] shadow-[0_20px_48px_-12px_rgba(15,23,42,0.25)] border border-black/[0.14] overflow-hidden ${
+              className={`w-full max-w-[272px] bg-white rounded-[24px] shadow-layered-float border border-black/[0.14] overflow-hidden ${
                 drawerClosing ? 'animate-menu-fold-down' : 'animate-menu-fold-up'
               }`}
             >
@@ -486,7 +486,7 @@ export const MobileNavUiKitDemo: React.FC = () => {
         codeSnippet={`<div className="bg-white rounded-t-[28px] p-5 space-y-4 shadow-2xl">\n  <div className="w-10 h-1 bg-black/20 rounded-full mx-auto" />\n  <div className="flex items-center gap-2 bg-[#F4F5F8] rounded-full px-4 py-2.5 border border-black/[0.14]">\n    <Search className="w-4 h-4 text-[#646772]" />\n    <input placeholder="Cari modul, siswa, atau materi..." />\n  </div>\n</div>`}
       >
         <div className="bg-[#E8EAEE] rounded-2xl p-5 sm:p-6 border border-black/[0.12] flex justify-center">
-          <div className="w-full max-w-[340px] bg-white rounded-[26px] p-4 space-y-3 shadow-[0_20px_48px_-12px_rgba(15,23,42,0.22)] border border-black/[0.14]">
+          <div className="w-full max-w-[340px] bg-white rounded-[26px] p-4 space-y-3 shadow-layered-float border border-black/[0.14]">
             <div className="flex justify-center pb-0.5">
               <div className="w-10 h-1 bg-black/20 rounded-full" />
             </div>

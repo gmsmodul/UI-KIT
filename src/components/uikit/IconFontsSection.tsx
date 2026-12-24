@@ -118,6 +118,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { UiDocPage, UiDocSection } from './UiDocBlock';
+import { IconHitTargetSection } from './IconHitTargetUiKit';
 
 interface IconTileItem {
   name: string;
@@ -553,6 +554,7 @@ export const IconFontsSection: React.FC = () => {
       title="Icon Fonts"
       description="Klik ubin ikon mana saja untuk menyalin nama atau sintaks kelasnya."
       subLinks={[
+        { id: 'icon-hit-targets', label: 'Hit Targets (24px / 44pt / 48dp)' },
         { id: 'icon-monochrome', label: 'Monochrome' },
         { id: 'icon-dripicons', label: 'Dripicons' },
         { id: 'icon-material', label: 'Material Icons' },
@@ -565,6 +567,9 @@ export const IconFontsSection: React.FC = () => {
         { id: 'icon-bootstrap', label: 'Bootstrap Icon' },
       ]}
     >
+      {/* Interactive Icon Hit Target Rules (Web 24px · iOS 44pt · Android 48dp) */}
+      <IconHitTargetSection />
+
       {/* Search bar across all icon sets */}
       <div className="flex items-center justify-end gap-2">
         <div className="relative">

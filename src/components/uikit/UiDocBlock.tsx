@@ -46,9 +46,9 @@ export const InfoPopover: React.FC<InfoPopoverProps> = ({ content, label }) => {
         }
         aria-label={`Keterangan ${label}`}
         aria-expanded={open}
-        className={`w-[18px] h-[18px] rounded-full border inline-flex items-center justify-center text-[10px] font-semibold leading-none transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30 ${
+        className={`icon-hit-target w-[18px] h-[18px] rounded-full border inline-flex items-center justify-center text-[10px] font-semibold leading-none transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30 ${
           open
-            ? 'border-primary-500 bg-primary-50 dark:bg-[#ee2e65]/15 text-primary-600 dark:text-[#f895b5]'
+            ? 'border-primary-500 bg-primary-50 dark:bg-[#ee2e65]/15 text-[#9D113C] dark:text-[#f895b5]'
             : 'border-gray-300 dark:border-white/[0.14] bg-white dark:bg-[#1B1E24] text-gray-500 dark:text-gray-400 hover:border-gray-400 dark:hover:border-white/25 hover:text-gray-800 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-[#232730]'
         }`}
       >
@@ -59,7 +59,7 @@ export const InfoPopover: React.FC<InfoPopoverProps> = ({ content, label }) => {
         <div
           role="dialog"
           aria-label={`Info ${label}`}
-          className="animate-ui-pop absolute left-0 top-full mt-2 w-72 sm:w-80 max-w-[calc(100vw-3rem)] rounded-xl border border-gray-300 dark:border-white/[0.14] bg-white/95 dark:bg-[#252A34]/95 backdrop-blur-md p-3.5 text-xs text-gray-600 dark:text-gray-200 leading-relaxed shadow-[0_14px_34px_-10px_rgba(15,23,42,0.14)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_22px_48px_-12px_rgba(0,0,0,0.72)] z-40"
+          className="animate-ui-pop absolute left-0 top-full mt-2 w-72 sm:w-80 max-w-[calc(100vw-3rem)] rounded-xl border border-gray-300 dark:border-white/[0.14] bg-white/95 dark:bg-[#252A34]/95 backdrop-blur-md p-4 text-xs text-gray-600 dark:text-gray-200 leading-relaxed shadow-layered-float z-40"
         >
           {content}
         </div>
@@ -89,22 +89,22 @@ export const UiDocPage: React.FC<UiDocPageProps> = ({
   };
 
   return (
-    <div className="space-y-8 print-section">
+    <div className="space-y-6 print-section">
       {/* Minimalist Unboxed Page Header */}
-      <div className="pb-4 border-b border-gray-300/85 dark:border-white/[0.08] space-y-2.5">
+      <div className="pb-4 border-b border-gray-300/85 dark:border-white/[0.08] space-y-2">
         <div className="flex items-center gap-2">
           <h2 className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-[#F3F4F6] tracking-tight ui-text-balance">{title}</h2>
           {description && <InfoPopover content={description} label={title} />}
         </div>
 
         {subLinks && subLinks.length > 1 && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
             {subLinks.map((link) => (
               <button
                 key={link.id}
                 type="button"
                 onClick={() => scrollToSub(link.id)}
-                className="text-gray-500 dark:text-gray-400 hover:text-primary-600 dark:hover:text-[#ee2e65] transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer"
+                className="text-gray-600 dark:text-gray-400 hover:text-[#9D113C] dark:hover:text-[#f895b5] transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer"
               >
                 {link.label}
               </button>
@@ -113,8 +113,8 @@ export const UiDocPage: React.FC<UiDocPageProps> = ({
         )}
       </div>
 
-      {/* Stacked Sub-sections with Staggered Entrance */}
-      <div className="space-y-8 ui-stagger">{children}</div>
+      {/* Stacked Sub-sections with Staggered Entrance (24px between groups) */}
+      <div className="space-y-6 ui-stagger">{children}</div>
     </div>
   );
 };
@@ -181,20 +181,20 @@ export const UiDocSection: React.FC<UiDocSectionProps> = ({
   };
 
   return (
-    <section id={id} className="space-y-3 scroll-mt-6">
+    <section id={id} className="space-y-2 scroll-mt-6">
       {/* Minimalist Section Title + Optional ? Popover */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <h3 className="text-[15px] font-semibold text-gray-900 dark:text-[#F3F4F6] tracking-tight">{title}</h3>
           {description && <InfoPopover content={description} label={title} />}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-1.5 shrink-0">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
       </div>
 
-      {/* Single-elevation Preview Container */}
-      <div className="rounded-xl border border-gray-300/90 dark:border-white/[0.10] bg-white dark:bg-[#15181E] overflow-hidden transition-shadow duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:shadow-[0_6px_20px_-10px_rgba(15,23,42,0.08)] dark:hover:shadow-[0_10px_28px_-12px_rgba(0,0,0,0.65)]">
-        <div className="px-4 border-b border-gray-300 dark:border-white/[0.08] flex items-center justify-between gap-3 bg-white dark:bg-[#181B21]">
-          <div ref={tabContainerRef} className="relative flex items-center gap-5 text-xs">
+      {/* Single-elevation Preview Container — header & body share exact 16/24px margin rail */}
+      <div className="rounded-xl border border-gray-300/90 dark:border-white/[0.10] bg-white dark:bg-[#15181E] shadow-layered">
+        <div className="rounded-t-[11px] px-4 sm:px-6 border-b border-gray-300 dark:border-white/[0.08] flex items-center justify-between gap-4 bg-white dark:bg-[#181B21]">
+          <div ref={tabContainerRef} className="relative flex items-center gap-4 text-xs">
             <button
               ref={previewTabRef}
               type="button"
@@ -260,7 +260,7 @@ export const UiDocSection: React.FC<UiDocSectionProps> = ({
                 title
               )
             }
-            className="inline-grid place-items-center text-xs font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white py-1 px-2 rounded-md hover:bg-gray-100 dark:hover:bg-[#1B1E24] transition-colors duration-200 cursor-pointer whitespace-nowrap"
+            className="touch-target-44 inline-grid place-items-center text-xs font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white py-1 px-2 rounded-md hover:bg-gray-100 dark:hover:bg-[#1B1E24] transition-colors duration-200 cursor-pointer whitespace-nowrap"
           >
             <span
               className={`[grid-area:1/1] inline-flex items-center gap-1.5 transition-opacity duration-150 ${
@@ -283,7 +283,7 @@ export const UiDocSection: React.FC<UiDocSectionProps> = ({
         </div>
 
         {activeTab === 'preview' && (
-          <div key="preview" className={`animate-ui-fade ${noPadding ? '' : 'p-5 sm:p-6'}`}>
+          <div key="preview" className={`animate-ui-fade ${noPadding ? '' : 'p-4 sm:p-6'}`}>
             {children}
           </div>
         )}
@@ -292,15 +292,15 @@ export const UiDocSection: React.FC<UiDocSectionProps> = ({
           <div
             key="react"
             data-dark-preserve="true"
-            className="animate-ui-fade p-4 sm:p-5 bg-[#0E1014] text-gray-100 overflow-x-auto border-t border-white/[0.06]"
+            className="animate-ui-fade rounded-b-[11px] p-4 sm:p-6 bg-[#0E1014] text-gray-100 overflow-x-auto border-t border-white/[0.06]"
           >
             <pre className="text-xs font-mono leading-relaxed whitespace-pre">{codeSnippet}</pre>
           </div>
         )}
 
         {activeTab === 'classes' && classesHint && (
-          <div key="classes" className="animate-ui-fade p-4 sm:p-5 bg-gray-50/70 dark:bg-[#121418] text-xs font-mono text-gray-700 dark:text-gray-300">
-            <div className="p-3 rounded-lg bg-white dark:bg-[#1B1E24] border border-gray-300 dark:border-white/[0.10] break-words leading-relaxed">
+          <div key="classes" className="animate-ui-fade rounded-b-[11px] p-4 sm:p-6 bg-gray-50/70 dark:bg-[#121418] text-xs font-mono text-gray-700 dark:text-gray-300">
+            <div className="p-4 rounded-lg bg-white dark:bg-[#1B1E24] border border-gray-300 dark:border-white/[0.10] break-words leading-relaxed">
               {classesHint}
             </div>
           </div>

@@ -67,20 +67,20 @@ const SIZE_MAP: Record<
 
 const COLOR_MAP: Record<ToggleColor, { activeBg: string; ring: string }> = {
   primary: {
-    activeBg: 'bg-[#ee2e65] shadow-[0_4px_12px_-3px_rgba(238,46,101,0.48)]',
+    activeBg: 'bg-[#ee2e65]',
     ring: 'focus-visible:ring-[#ee2e65]/30',
   },
   emerald: {
-    activeBg: 'bg-[#10B981] shadow-[0_4px_12px_-3px_rgba(16,185,129,0.45)]',
+    activeBg: 'bg-[#10B981]',
     ring: 'focus-visible:ring-[#10B981]/30',
   },
   violet: {
-    activeBg: 'bg-[#6852EC] shadow-[0_4px_12px_-3px_rgba(104,82,236,0.48)]',
+    activeBg: 'bg-[#6852EC]',
     ring: 'focus-visible:ring-[#6852EC]/30',
   },
   dark: {
-    activeBg: 'bg-[#1C1D21] shadow-[0_4px_12px_-3px_rgba(28,29,33,0.35)]',
-    ring: 'focus-visible:ring-[#1C1D21]/25',
+    activeBg: 'bg-[#1C1D21] dark:bg-[#F3F4F6]',
+    ring: 'focus-visible:ring-[#1C1D21]/25 dark:focus-visible:ring-white/25',
   },
 };
 
@@ -124,10 +124,12 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
       aria-label={ariaLabel || label || 'Toggle switch'}
       disabled={isBlocked}
       onClick={handleToggle}
-      className={`no-press relative inline-flex items-center shrink-0 rounded-full transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-none focus-visible:ring-4 ${
+      className={`icon-hit-target no-press relative inline-flex items-center shrink-0 rounded-full transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-none focus-visible:ring-4 ${
         hasTrackText ? sz.trackWithText : sz.track
       } ${palette.ring} ${
-        checked ? palette.activeBg : 'bg-[#B5BAC6] hover:bg-[#A3A9B7] border border-black/[0.10]'
+        checked
+          ? palette.activeBg
+          : 'bg-[#B5BAC6] hover:bg-[#A3A9B7] dark:bg-white/20 dark:hover:bg-white/25 border border-black/[0.10] dark:border-white/[0.12]'
       } ${isBlocked ? 'opacity-55 cursor-not-allowed' : 'cursor-pointer'} ${
         !label && !description ? className : ''
       }`}
@@ -135,12 +137,12 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
       {hasTrackText && (
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-y-0 flex items-center font-bold uppercase tracking-wider select-none transition-opacity duration-150 ${
+          className={`pointer-events-none absolute inset-y-0 flex items-center font-semibold select-none transition-opacity duration-150 ${
             sz.textCls
           } ${
             checked
               ? 'left-2 text-white opacity-100'
-              : 'right-2 text-[#5A5D67] opacity-90'
+              : 'right-2 text-[#5A5D67] dark:text-gray-300 opacity-90'
           }`}
         >
           {checked ? onLabel || 'ON' : offLabel || 'OFF'}
@@ -151,9 +153,9 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
         aria-hidden="true"
         initial={false}
         animate={{ x: checked ? shift : 0 }}
-        whileTap={isBlocked ? undefined : { scale: 0.94 }}
-        transition={{ type: 'spring', stiffness: 520, damping: 32, mass: 0.7 }}
-        className={`relative z-10 rounded-full bg-white shadow-[0_1px_4px_rgba(15,23,42,0.22)] flex items-center justify-center ${sz.thumb}`}
+        whileTap={isBlocked ? undefined : { scale: 0.92 }}
+        transition={{ type: 'spring', stiffness: 480, damping: 28, mass: 0.72 }}
+        className={`relative z-10 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.18)] flex items-center justify-center ${sz.thumb}`}
       >
         {loading ? (
           <Loader2 className={`${sz.spinner} text-[#5A5D67] animate-spin`} />
@@ -185,12 +187,12 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
         }}
       >
         {label && (
-          <div className="text-[12.5px] font-semibold text-[#1C1D21] leading-snug">
+          <div className="text-[13px] font-medium text-[#1C1D21] dark:text-[#F3F4F6] leading-snug">
             {label}
           </div>
         )}
         {description && (
-          <div className="text-[11px] text-[#646772] leading-snug mt-0.5">
+          <div className="text-xs text-[#646772] dark:text-gray-400 leading-snug mt-0.5">
             {description}
           </div>
         )}

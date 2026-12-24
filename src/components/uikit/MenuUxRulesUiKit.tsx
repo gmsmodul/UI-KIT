@@ -644,7 +644,7 @@ export const MenuUxRulesUiKit: React.FC<MenuUxRulesUiKitProps> = ({ isVisible })
                 }}
                 className={`${
                   stayCoords.openUp ? 'animate-ui-pop-up' : 'animate-ui-pop'
-                } flex flex-col rounded-xl border border-gray-300 dark:border-white/[0.14] bg-white/95 dark:bg-[#252A34]/95 backdrop-blur-md shadow-[0_16px_38px_-10px_rgba(15,23,42,0.16)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_22px_48px_-12px_rgba(0,0,0,0.72)] z-[9999] overflow-hidden`}
+                } flex flex-col rounded-xl border border-gray-300 dark:border-white/[0.14] bg-white/95 dark:bg-[#252A34]/95 backdrop-blur-md shadow-layered-float z-[9999] overflow-hidden`}
               >
                 <div className="p-1.5 border-b border-gray-200 dark:border-white/[0.10] bg-white dark:bg-[#252A34] shrink-0">
                   <div className="relative flex items-center">

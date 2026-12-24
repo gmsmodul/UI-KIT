@@ -11,7 +11,7 @@ import {
   ChevronRight,
   CheckCheck,
   Clock,
-  Sparkles,
+  Compass,
   Minus,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -312,7 +312,7 @@ export const MobileBottomNav: React.FC = () => {
               onClick={(e) => e.stopPropagation()}
               className={`${
                 menuClosing ? 'animate-menu-fold-down' : 'animate-menu-fold-up'
-              } pointer-events-auto w-[min(280px,100%)] max-h-[calc(100vh-92px)] bg-white dark:bg-[#252A34] rounded-[24px] shadow-[0_20px_48px_-12px_rgba(15,23,42,0.28)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_56px_-12px_rgba(0,0,0,0.78)] border border-black/[0.14] dark:border-white/[0.14] flex flex-col overflow-hidden`}
+              } pointer-events-auto w-[min(280px,100%)] max-h-[calc(100vh-92px)] bg-white dark:bg-[#252A34] rounded-[24px] shadow-layered-float border border-black/[0.14] dark:border-white/[0.14] flex flex-col overflow-hidden`}
             >
               {/* Top UI KIT Brand Header */}
               <div className="px-3.5 pt-3 pb-2.5 border-b border-black/[0.12] dark:border-white/[0.10] flex items-center justify-between gap-2 shrink-0">
@@ -356,7 +356,7 @@ export const MobileBottomNav: React.FC = () => {
                     type="button"
                     title="Mobile UI Kit"
                     onClick={() => handleSelectCategory('mobilekit', 'Mobile Header')}
-                    className="w-7 h-7 rounded-full bg-[#ee2e65] text-white flex items-center justify-center hover:brightness-105 shadow-xs transition-all cursor-pointer"
+                    className="w-7 h-7 rounded-full bg-[#ee2e65] text-white flex items-center justify-center hover:opacity-90 transition-opacity cursor-pointer"
                   >
                     <Smartphone className="w-3.5 h-3.5" />
                   </button>
@@ -386,7 +386,7 @@ export const MobileBottomNav: React.FC = () => {
                           onClick={() => handleSelectCategory(group.id)}
                           className={`w-full flex items-center justify-between px-3 py-2 rounded-full text-left font-semibold transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer ${
                             isCurrent
-                              ? 'bg-[#ee2e65] text-white shadow-[0_6px_16px_-6px_rgba(238,46,101,0.55)]'
+                              ? 'bg-[#ee2e65] text-white'
                               : 'text-[#1C1D21] dark:text-gray-200 hover:bg-[#F4F5F8] dark:hover:bg-[#2E3440]'
                           }`}
                         >
@@ -417,7 +417,7 @@ export const MobileBottomNav: React.FC = () => {
                       type="button"
                       data-drawer-item="true"
                       onClick={() => setMenuSubview('updates')}
-                      className="w-full flex items-center justify-between px-3 py-2 rounded-full text-left text-[#1C1D21] dark:text-gray-200 hover:bg-[#F4F5F8] dark:hover:bg-[#2E3440] font-semibold transition-all duration-200 cursor-pointer"
+                      className="w-full flex items-center justify-between px-3 py-2 rounded-full text-left text-[#1C1D21] dark:text-gray-200 hover:bg-[#F4F5F8] dark:hover:bg-[#2E3440] font-semibold transition-colors duration-200 cursor-pointer"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <Bell className="w-4 h-4 shrink-0 text-[#1C1D21] dark:text-gray-300 stroke-[1.8px]" />
@@ -468,7 +468,7 @@ export const MobileBottomNav: React.FC = () => {
                             handleUiUpdateClick(item);
                             closeMenuSmoothly();
                           }}
-                          className={`w-full text-left p-3 rounded-2xl border transition-all flex items-start gap-2.5 cursor-pointer ${
+                          className={`w-full text-left p-3 rounded-2xl border transition-colors flex items-start gap-2.5 cursor-pointer ${
                             item.unread
                               ? `${theme.bg} dark:bg-[#2E3440] border-black/[0.12] dark:border-white/[0.12]`
                               : 'bg-[#FAFBFD] dark:bg-[#1E222B]/85 border-black/[0.12] dark:border-white/[0.08] hover:bg-gray-100/70 dark:hover:bg-[#2E3440]'
@@ -509,12 +509,12 @@ export const MobileBottomNav: React.FC = () => {
         <nav
           ref={pillBarRef}
           aria-label="UI KIT mobile navigation"
-          className="relative flex-1 bg-white/95 dark:bg-[#222731]/95 backdrop-blur-md rounded-full p-1 shadow-[0_10px_28px_-8px_rgba(15,23,42,0.18)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_38px_-8px_rgba(0,0,0,0.78)] border border-black/[0.14] dark:border-white/[0.14] flex items-center justify-between"
+          className="relative flex-1 bg-white/95 dark:bg-[#222731]/95 backdrop-blur-md rounded-full p-1 shadow-layered-float border border-black/[0.14] dark:border-white/[0.14] flex items-center justify-between"
         >
           {/* Gliding Brand-Primary Active Pill */}
           <span
             aria-hidden="true"
-            className={`pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[#ee2e65] shadow-[0_5px_14px_-4px_rgba(238,46,101,0.55)] transition-[transform,width,opacity] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
+            className={`pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[#ee2e65] transition-[transform,width,opacity] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
               indicator.ready ? 'opacity-100' : 'opacity-0'
             }`}
             style={{
@@ -589,7 +589,7 @@ export const MobileBottomNav: React.FC = () => {
             closeMenuSmoothly();
             setIsUiMobileSearchOpen(true);
           }}
-          className={`w-12 h-12 shrink-0 rounded-full backdrop-blur-md shadow-[0_10px_28px_-8px_rgba(15,23,42,0.18)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_38px_-8px_rgba(0,0,0,0.78)] border flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer ${
+          className={`w-12 h-12 shrink-0 rounded-full backdrop-blur-md shadow-layered-float border flex items-center justify-center transition-[color,background-color,border-color,transform] duration-200 active:scale-95 cursor-pointer ${
             isUiMobileSearchOpen
               ? 'bg-[#ee2e65] text-white border-[#ee2e65]'
               : 'bg-white/95 dark:bg-[#222731]/95 text-[#1C1D21] dark:text-gray-200 border-black/[0.14] dark:border-white/[0.14] hover:text-[#ee2e65]'
@@ -609,7 +609,7 @@ export const MobileBottomNav: React.FC = () => {
           <div
             ref={setSearchSheetEl}
             {...searchGestureProps}
-            className="w-full bg-white dark:bg-[#252A34] rounded-t-[28px] p-5 pb-[calc(1.75rem+env(safe-area-inset-bottom,0px))] space-y-4 shadow-2xl dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_-20px_54px_-12px_rgba(0,0,0,0.78)] border-t border-transparent dark:border-white/[0.14] max-h-[82vh] flex flex-col animate-bottom-sheet"
+            className="w-full bg-white dark:bg-[#252A34] rounded-t-[28px] p-5 pb-[calc(1.75rem+env(safe-area-inset-bottom,0px))] space-y-4 shadow-layered-top border-t border-transparent dark:border-white/[0.14] max-h-[82vh] flex flex-col animate-bottom-sheet"
           >
             <div
               data-sheet-handle="true"
@@ -633,8 +633,9 @@ export const MobileBottomNav: React.FC = () => {
                 {searchQuery && (
                   <button
                     type="button"
+                    aria-label="Hapus kata kunci"
                     onClick={() => setSearchQuery('')}
-                    className="text-[#646772] dark:text-gray-400 hover:text-[#1C1D21] dark:hover:text-white cursor-pointer"
+                    className="touch-target-44 text-[#646772] dark:text-gray-400 hover:text-[#1C1D21] dark:hover:text-white flex items-center justify-center cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -644,7 +645,7 @@ export const MobileBottomNav: React.FC = () => {
                 type="button"
                 aria-label="Close search"
                 onClick={animateCloseSearch}
-                className="w-9 h-9 rounded-full hover:bg-[#F4F5F8] dark:hover:bg-[#373E4C] flex items-center justify-center text-[#5A5D67] dark:text-gray-300 shrink-0 cursor-pointer"
+                className="touch-target-44 w-9 h-9 rounded-full hover:bg-[#F4F5F8] dark:hover:bg-[#373E4C] flex items-center justify-center text-[#5A5D67] dark:text-gray-300 shrink-0 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -656,15 +657,15 @@ export const MobileBottomNav: React.FC = () => {
                   {/* Recent Search */}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between px-1">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#646772] dark:text-gray-400">
-                        <Clock className="w-3 h-3" />
-                        <span>Pencarian Terakhir</span>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#646772] dark:text-gray-400">
+                        <Clock className="w-3.5 h-3.5" />
+                        <span>Pencarian terakhir</span>
                       </span>
                       {recentSearches.length > 0 && (
                         <button
                           type="button"
                           onClick={() => setRecentSearches(clearRecentSearches())}
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#ee2e65] cursor-pointer"
+                          className="touch-target-44 inline-flex items-center justify-center gap-1 text-[11px] font-semibold text-[#9D113C] dark:text-[#f895b5] cursor-pointer"
                         >
                           <Minus className="w-3 h-3" />
                           <span>Hapus</span>
@@ -723,7 +724,7 @@ export const MobileBottomNav: React.FC = () => {
                               type="button"
                               aria-label={`Hapus riwayat ${rec.query}`}
                               onClick={() => setRecentSearches(removeRecentSearch(rec.id))}
-                              className="w-8 h-8 rounded-full flex items-center justify-center text-[#646772] dark:text-gray-400 hover:bg-gray-200/70 dark:hover:bg-white/[0.08] shrink-0 cursor-pointer"
+                              className="touch-target-44 w-8 h-8 rounded-full flex items-center justify-center text-[#646772] dark:text-gray-400 hover:bg-gray-200/70 dark:hover:bg-white/[0.08] shrink-0 cursor-pointer"
                             >
                               <X className="w-3.5 h-3.5" />
                             </button>
@@ -735,9 +736,9 @@ export const MobileBottomNav: React.FC = () => {
 
                   {/* Suggestion Search */}
                   <div className="space-y-1.5">
-                    <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#646772] dark:text-gray-400 px-1">
-                      <Sparkles className="w-3 h-3 text-[#ee2e65]" />
-                      <span>Saran Pencarian</span>
+                    <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#646772] dark:text-gray-400 px-1">
+                      <Compass className="w-3.5 h-3.5 text-[#ee2e65]" />
+                      <span>Saran pencarian</span>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {UI_SUGGESTION_SEARCHES.map((sug) => (
@@ -772,8 +773,8 @@ export const MobileBottomNav: React.FC = () => {
               {/* Matched UI KIT Elements */}
               {!isMobileSearchLoading && searchResults.matchedElements.length > 0 && (
                 <div className="space-y-1.5 animate-ui-fade">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#646772] dark:text-gray-400 px-1">
-                    Komponen & Bagian
+                  <div className="text-xs font-medium text-[#646772] dark:text-gray-400 px-1">
+                    Komponen &amp; bagian
                   </div>
                   <div className="space-y-1">
                     {searchResults.matchedElements.map((res) => (
@@ -814,8 +815,8 @@ export const MobileBottomNav: React.FC = () => {
               {/* Categories */}
               {!isMobileSearchLoading && searchResults.matchedGroups.length > 0 && (
                 <div className="space-y-1.5">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#646772] dark:text-gray-400 px-1">
-                    {searchQuery ? 'Kategori' : 'Akses Cepat Kategori UI KIT'}
+                  <div className="text-xs font-medium text-[#646772] dark:text-gray-400 px-1">
+                    {searchQuery ? 'Kategori' : 'Akses cepat kategori UI KIT'}
                   </div>
                   <div className="space-y-1">
                     {searchResults.matchedGroups.map((group) => {

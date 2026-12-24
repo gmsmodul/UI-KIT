@@ -102,7 +102,7 @@ export const Sidebar: React.FC = () => {
 
   return (
     <aside
-      className={`hidden md:flex md:static inset-y-0 left-0 z-20 h-full max-h-full overflow-hidden shrink-0 flex-col transition-all duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] bg-transparent border-r border-black/[0.07] dark:border-white/[0.08] ${
+      className={`hidden md:flex md:static inset-y-0 left-0 z-20 h-full max-h-full overflow-hidden shrink-0 flex-col transition-[width] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] bg-transparent border-r border-black/[0.07] dark:border-white/[0.08] ${
         sidebarOpen ? 'w-[260px]' : 'w-[84px]'
       } p-4 select-none`}
     >
@@ -113,7 +113,7 @@ export const Sidebar: React.FC = () => {
           onClick={() => selectUiNode('utilities', 'Grid')}
           className="flex items-center gap-3 min-w-0 cursor-pointer group"
         >
-          <div className="w-9 h-9 rounded-full bg-[#ee2e65] flex items-center justify-center text-white shadow-[0_4px_12px_-3px_rgba(238,46,101,0.45)] shrink-0 group-hover:brightness-105 transition-all">
+          <div className="w-9 h-9 rounded-xl bg-[#ee2e65] flex items-center justify-center text-white shrink-0 group-hover:opacity-90 transition-opacity">
             <Layers className="w-4 h-4 text-white" />
           </div>
           {sidebarOpen && (
@@ -170,7 +170,7 @@ export const Sidebar: React.FC = () => {
               }}
             />
             {sidebarOpen && (
-              <div className="relative z-10 px-3 pb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              <div className="relative z-10 px-3 pb-1.5 text-xs font-medium text-gray-500 dark:text-gray-400">
                 Design System
               </div>
             )}
@@ -236,8 +236,8 @@ export const Sidebar: React.FC = () => {
         </div>
 
         {sidebarOpen && (
-          <div className="px-2.5 pt-4 pb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6B7280] dark:text-gray-400">
-            ACCOUNT
+          <div className="px-2.5 pt-4 pb-2 text-xs font-medium text-[#6B7280] dark:text-gray-400">
+            Account
           </div>
         )}
 

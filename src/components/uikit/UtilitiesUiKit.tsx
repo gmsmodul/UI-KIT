@@ -9,6 +9,9 @@ import { useApp } from '../../context/AppContext';
 import { UiDocPage, UiDocSection } from './UiDocBlock';
 import { MULTIMEDIA_COLOR_FAMILIES, isLightHex } from '../../constants/multimediaColors';
 import { IconFontsSection } from './IconFontsSection';
+import { SpacingRulesSection } from './SpacingRulesUiKit';
+import { ShadowRulesSection } from './ShadowRulesUiKit';
+import { ConcentricRadiusSection } from './ConcentricRadiusUiKit';
 
 interface UtilitiesUiKitProps {
   activeSubJump?: string;
@@ -24,7 +27,6 @@ export const UtilitiesUiKit: React.FC<UtilitiesUiKitProps> = ({ activeSubJump })
   const [bgOpacity, setBgOpacity] = useState<100 | 75 | 50 | 25 | 10>(100);
   const [borderSize, setBorderSize] = useState<'border' | 'border-2' | 'border-4'>('border-2');
   const [selectedColorHex, setSelectedColorHex] = useState('#ee2e65');
-  const [selectedColorToken, setSelectedColorToken] = useState('primary');
   const [colorQuery, setColorQuery] = useState('');
   const [embedRatio, setEmbedRatio] = useState<'aspect-21/9' | 'aspect-video' | 'aspect-4/3' | 'aspect-square'>('aspect-video');
   const [spacingPad, setSpacingPad] = useState<'p-2' | 'p-4' | 'p-6'>('p-4');
@@ -975,12 +977,16 @@ export const UtilitiesUiKit: React.FC<UtilitiesUiKitProps> = ({ activeSubJump })
       {isVisible('border') && (
         <UiDocPage
           title="Border"
+          description="Standar Concentric Border Radius untuk card dan elemen di dalamnya (R_dalam = max(R_luar − border − padding, R_luar / 2)), warna border, variasi radius, dan ketebalan garis."
           subLinks={[
+            { id: 'border-concentric', label: 'Concentric Card Radius' },
             { id: 'border-color', label: 'Border color' },
             { id: 'border-radius', label: 'Border Radius' },
             { id: 'border-size', label: 'Border Size' },
           ]}
         >
+          <ConcentricRadiusSection />
+
           <UiDocSection
             id="border-color"
             title="Border color"
@@ -1052,7 +1058,6 @@ export const UtilitiesUiKit: React.FC<UtilitiesUiKitProps> = ({ activeSubJump })
 
         const handleSelectShade = (token: string, hex: string) => {
           setSelectedColorHex(hex);
-          setSelectedColorToken(token);
           copyToClipboard(hex, token);
         };
 
@@ -1239,64 +1244,70 @@ export const UtilitiesUiKit: React.FC<UtilitiesUiKitProps> = ({ activeSubJump })
       {isVisible('shadow') && (
         <UiDocPage
           title="Shadow"
+          description="Standar elevasi 3 lapisan bayangan tipis (rapat, sedang, dan lebar lembut, masing-masing ~6% hitam) agar kartu terasa terangkat natural tanpa kesan berat atau kotor."
           subLinks={[
+            { id: 'shadow-three-layer', label: '3-Layer Stack (~6%)' },
             { id: 'shadow-direction', label: 'Shadow Direction' },
             { id: 'shadow-hover', label: 'Shadow Hover' },
-            { id: 'shadow-color', label: 'Shadow Colors Option' },
+            { id: 'shadow-color', label: 'Elevation Tiers (3-Layer)' },
           ]}
         >
+          <ShadowRulesSection />
+
           <UiDocSection
             id="shadow-direction"
-            title="Shadow Direction"
-            classesHint="shadow-[0_-6px_14px_rgba(0,0,0,0.06)] shadow-[0_6px_14px_rgba(0,0,0,0.08)]"
-            codeSnippet={`<div className="shadow-[0_6px_14px_rgba(0,0,0,0.08)]">Shadow Bottom</div>`}
+            title="Shadow Direction (3-Layer Top & Bottom)"
+            classesHint=".shadow-layered-top | .shadow-layered"
+            codeSnippet={`<div className="p-6 bg-white dark:bg-[#1B1E24] rounded-xl shadow-layered-top border border-gray-200 dark:border-white/[0.10]">\n  Shadow Direction: Top (3-Layer ~6%)\n</div>\n<div className="p-6 bg-white dark:bg-[#1B1E24] rounded-xl shadow-layered border border-gray-200 dark:border-white/[0.10]">\n  Shadow Direction: Bottom (3-Layer ~6%)\n</div>`}
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm font-semibold text-center text-gray-800">
-              <div className="p-5 bg-white rounded-xl shadow-[0_-6px_14px_rgba(0,0,0,0.06)] border border-gray-300">
-                Shadow Direction: Top
+            <div className="py-2 grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm font-semibold text-center text-gray-800 dark:text-gray-100">
+              <div className="p-6 bg-white dark:bg-[#1B1E24] rounded-xl shadow-layered-top border border-gray-200 dark:border-white/[0.10]">
+                Shadow Direction: Top (3-Layer)
               </div>
-              <div className="p-5 bg-white rounded-xl shadow-[0_6px_14px_rgba(0,0,0,0.08)] border border-gray-300">
-                Shadow Direction: Bottom
+              <div className="p-6 bg-white dark:bg-[#1B1E24] rounded-xl shadow-layered border border-gray-200 dark:border-white/[0.10]">
+                Shadow Direction: Bottom (3-Layer)
               </div>
             </div>
           </UiDocSection>
 
           <UiDocSection
             id="shadow-hover"
-            title="Shadow Hover"
-            classesHint="shadow-xs hover:shadow-xl transition-shadow"
-            codeSnippet={`<div className="shadow-xs hover:shadow-xl transition-shadow">Hover Me</div>`}
+            title="Shadow Hover (3-Layer Rest → Elevated)"
+            classesHint="shadow-layered shadow-layered-hover hover:-translate-y-1"
+            codeSnippet={`<div className="p-6 bg-white dark:bg-[#1B1E24] rounded-xl shadow-layered shadow-layered-hover hover:-translate-y-1 border border-gray-200 dark:border-white/[0.10]">\n  Hover Me\n</div>`}
           >
-            <div className="p-5 bg-white rounded-xl shadow-xs hover:-translate-y-1.5 hover:shadow-[0_18px_36px_-12px_rgba(15,23,42,0.16)] transition-all duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer border border-gray-300 text-sm font-semibold text-center text-gray-800">
-              Arahkan kursor untuk melihat transisi bayangan hover
+            <div className="py-2">
+              <div className="p-6 bg-white dark:bg-[#1B1E24] rounded-xl shadow-layered shadow-layered-hover hover:-translate-y-1 cursor-pointer border border-gray-200 dark:border-white/[0.10] text-sm font-semibold text-center text-gray-800 dark:text-gray-100">
+                Arahkan kursor untuk melihat transisi 3 lapisan bayangan hover
+              </div>
             </div>
           </UiDocSection>
 
           <UiDocSection
             id="shadow-color"
-            title="Shadow Standard & Optional Color"
-            description="Gunakan bayangan netral sebagai standar elevasi kartu, popover, dan modal. Bayangan berwarna hanya dipakai sebagai variasi opsional pada konteks spesifik seperti CTA kampanye atau kartu status terpilih."
-            classesHint="Standar: shadow-[0_6px_16px_rgba(15,23,42,0.08)] | Opsional: shadow-[0_6px_16px_rgba(238,46,101,0.18)]"
-            codeSnippet={`<div className="p-4 bg-white rounded-xl border border-gray-300 shadow-[0_6px_16px_rgba(15,23,42,0.08)]">Standar Netral</div>\n<button className="px-4 py-2 rounded-lg bg-primary-600 text-white shadow-[0_6px_16px_rgba(238,46,101,0.18)]">CTA Kampanye</button>`}
+            title="Elevation Tiers (Pure Neutral 3-Layer)"
+            description="Seluruh tingkatan elevasi (kartu, hover, hingga popover & modal) wajib menggunakan 3 lapisan bayangan netral (~6% hitam per lapisan). Hindari bayangan berwarna/glow; gunakan warna aksen hanya pada border atau tombol."
+            classesHint=".shadow-layered | .shadow-layered-hover | .shadow-layered-float"
+            codeSnippet={`<div className="p-4 bg-white dark:bg-[#1B1E24] rounded-xl border border-gray-200 dark:border-white/[0.10] shadow-layered">Card Rest</div>\n<div className="p-4 bg-white dark:bg-[#1B1E24] rounded-xl border border-gray-200 dark:border-white/[0.10] shadow-layered shadow-layered-hover">Card Elevated</div>\n<div className="p-4 bg-white dark:bg-[#1B1E24] rounded-xl border border-gray-200 dark:border-white/[0.10] shadow-layered-float">Floating Overlay</div>`}
           >
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-left">
-              <div className="p-4 bg-white rounded-xl border border-gray-300 shadow-[0_6px_16px_rgba(15,23,42,0.08)] flex items-center justify-between">
-                <span className="font-semibold text-gray-900">Bayangan Netral (Standar)</span>
-                <span className="text-[11px] text-gray-500">Default</span>
+            <div className="py-2 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-left">
+              <div className="p-4 bg-white dark:bg-[#1B1E24] rounded-xl border border-gray-200 dark:border-white/[0.10] shadow-layered flex items-center justify-between gap-2">
+                <span className="font-semibold text-gray-900 dark:text-gray-100">Tier 1 · Card Rest</span>
+                <span className="text-[11px] font-mono text-gray-500 dark:text-gray-400">.shadow-layered</span>
               </div>
-              <div className="p-4 bg-white rounded-xl border border-gray-300 shadow-[0_6px_16px_rgba(238,46,101,0.16)] flex items-center justify-between gap-2">
-                <span className="font-semibold text-gray-900">Opsional: CTA Kampanye</span>
+              <div className="p-4 bg-white dark:bg-[#1B1E24] rounded-xl border border-gray-200 dark:border-white/[0.10] shadow-layered shadow-layered-hover hover:-translate-y-0.5 flex items-center justify-between gap-2">
+                <span className="font-semibold text-gray-900 dark:text-gray-100">Tier 2 · Interactive</span>
                 <button
                   type="button"
                   onClick={() => triggerToast('Tryout Nasional', 'Membuka halaman pendaftaran tryout.', 'info')}
-                  className="px-2.5 py-1 rounded-lg bg-primary-600 text-white font-semibold cursor-pointer shrink-0"
+                  className="px-2.5 py-1 rounded-lg bg-primary-600 hover:bg-primary-700 text-white font-semibold cursor-pointer shrink-0 transition-colors"
                 >
                   Daftar
                 </button>
               </div>
-              <div className="p-4 bg-white rounded-xl border border-emerald-200 shadow-[0_6px_16px_rgba(16,185,129,0.14)] flex items-center justify-between">
-                <span className="font-semibold text-emerald-900">Opsional: Kartu Terpilih</span>
-                <span className="text-[11px] text-emerald-700 font-medium">Aktif</span>
+              <div className="p-4 bg-white dark:bg-[#1B1E24] rounded-xl border border-emerald-200 dark:border-emerald-500/30 shadow-layered-float flex items-center justify-between gap-2">
+                <span className="font-semibold text-emerald-900 dark:text-emerald-300">Tier 3 · Floating</span>
+                <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">Aktif</span>
               </div>
             </div>
           </UiDocSection>
@@ -1388,12 +1399,18 @@ export const UtilitiesUiKit: React.FC<UtilitiesUiKitProps> = ({ activeSubJump })
       {isVisible('spacing') && (
         <UiDocPage
           title="Spacing"
+          description="5 aturan spacing konsisten (skala 8/16/24, 8px dalam grup & 24px antar grup, satu garis margin, padding rata 4 sisi card, dan ruang jempol 48px dengan jarak 8px) beserta utilitas dasar padding, margin, dan gap."
           subLinks={[
+            { id: 'space-five-rules', label: '5 Aturan Spacing' },
+            { id: 'space-grouping-margin', label: 'Kelompokin & Satu Margin' },
+            { id: 'space-card-thumb', label: 'Padding Rata & Jempol 48/8' },
             { id: 'space-padding', label: 'Padding' },
             { id: 'space-margin', label: 'Margin' },
             { id: 'space-gap', label: 'Gap' },
           ]}
         >
+          <SpacingRulesSection />
+
           <UiDocSection
             id="space-padding"
             title="Padding"

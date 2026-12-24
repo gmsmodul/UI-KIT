@@ -230,8 +230,8 @@ export const HorizontalSlideTrack: React.FC<HorizontalSlideTrackProps> = ({
       : 'bg-[#1C1D21]/75 dark:bg-white/70';
   const thumbActiveColor =
     accent === 'primary'
-      ? 'bg-[#ee2e65] shadow-[0_0_10px_rgba(238,46,101,0.45)]'
-      : 'bg-[#1C1D21] dark:bg-white shadow-[0_1px_8px_rgba(28,29,33,0.3)] dark:shadow-[0_1px_8px_rgba(255,255,255,0.22)]';
+      ? 'bg-[#ee2e65]'
+      : 'bg-[#1C1D21] dark:bg-white';
 
   return (
     <div className={`min-w-0 ${className}`}>

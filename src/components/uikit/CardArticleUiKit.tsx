@@ -130,18 +130,20 @@ export const CardArticleUiKit: React.FC = () => {
             return (
               <article
                 key={article.id}
-                className="group rounded-2xl border border-black/[0.12] dark:border-white/[0.10] bg-white dark:bg-[#181B21] overflow-hidden flex flex-col hover:shadow-[0_14px_34px_-16px_rgba(15,23,42,0.18)] dark:hover:border-white/[0.18] transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
+                className="group rounded-2xl border border-black/[0.12] dark:border-white/[0.10] bg-white dark:bg-[#181B21] overflow-hidden flex flex-col shadow-layered shadow-layered-hover dark:hover:border-white/[0.18]"
               >
-                <div className="relative aspect-[4/3] bg-gradient-to-br from-[#FEF1F5] to-[#EDE9FE] dark:from-[#1B1E24] dark:to-[#121418] overflow-hidden">
+                <div className="relative aspect-[4/3] bg-gray-100 dark:bg-[#1B1E24] overflow-hidden">
                   {!brokenImages[article.id] ? (
                     <img
                       src={article.image}
                       alt={article.imageAlt}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       onError={() =>
                         setBrokenImages((prev) => ({ ...prev, [article.id]: true }))
                       }
-                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
+                      className="w-full h-full object-cover"
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center text-gray-500 dark:text-gray-400 gap-1.5">

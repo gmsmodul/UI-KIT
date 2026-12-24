@@ -72,20 +72,21 @@ export function getValidatedInputClass({
   className?: string;
 }): string {
   const stateClasses = hasError
-    ? 'border-rose-500 bg-rose-50/35 text-gray-900 ring-2 ring-rose-500/15 focus:border-rose-600 focus:ring-rose-500/25'
+    ? 'border-rose-500 bg-rose-50/35 dark:bg-rose-500/10 text-gray-900 dark:text-gray-100 ring-2 ring-rose-500/15 focus:border-rose-600 focus:ring-rose-500/25'
     : isValid
-    ? 'border-emerald-500 bg-emerald-50/20 text-gray-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/15'
-    : 'border-gray-300 bg-white text-gray-900 focus:border-primary-600 focus:ring-2 focus:ring-primary-500/15';
+    ? 'border-emerald-500 bg-emerald-50/20 dark:bg-emerald-500/10 text-gray-900 dark:text-gray-100 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/15'
+    : 'border-[#D1D5DB] dark:border-white/[0.16] bg-white dark:bg-[#181B21] text-gray-900 dark:text-gray-100 focus:border-[#ee2e65] focus:ring-2 focus:ring-[#ee2e65]/20';
 
-  return `w-full px-3 py-2 ${
-    withTrailingIcon ? 'pr-9' : ''
-  } rounded-xl border text-[13px] outline-none transition-[border-color,background-color,box-shadow] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${stateClasses} ${className}`.trim();
+  return `w-full px-3.5 py-2.5 ${
+    withTrailingIcon ? 'pr-10' : ''
+  } rounded-lg border text-base sm:text-[13.5px] leading-[1.5] outline-none transition-[border-color,background-color,box-shadow] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${stateClasses} ${className}`.trim();
 }
 
 interface ValidatedFieldProps {
   fieldId: string;
   label: string;
   required?: boolean;
+  optional?: boolean;
   error?: string;
   valid?: boolean;
   validMessage?: string;
@@ -100,12 +101,13 @@ export const ValidatedField: React.FC<ValidatedFieldProps> = ({
   fieldId,
   label,
   required = false,
+  optional = false,
   error,
   valid = false,
   validMessage,
   hint,
   shakeSeq = 0,
-  labelClassName = 'text-xs font-semibold text-gray-700',
+  labelClassName = 'text-[13.5px] font-medium text-[#374151] dark:text-gray-200',
   className = '',
   children,
 }) => {
@@ -114,18 +116,23 @@ export const ValidatedField: React.FC<ValidatedFieldProps> = ({
   const feedbackId = `${fieldId}-feedback`;
 
   return (
-    <div className={`space-y-1.5 ${className}`.trim()}>
+    <div className={`space-y-2 ${className}`.trim()}>
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={fieldId} className={`block ${labelClassName}`.trim()}>
+        <label htmlFor={fieldId} className={`block leading-[1.4] ${labelClassName}`.trim()}>
           <span>{label}</span>
-          {required && <span className="text-rose-500 ml-0.5">*</span>}
+          {optional && (
+            <span className="font-normal text-[#6B7280] dark:text-gray-400 ml-1.5">
+              (Opsional)
+            </span>
+          )}
+          {required && <span className="text-[#C11448] dark:text-[#f895b5] ml-0.5">*</span>}
         </label>
         {hasError ? (
-          <span className="text-[10.5px] font-semibold text-rose-600 animate-ui-fade">
+          <span className="text-[11px] font-semibold text-[#C11448] dark:text-[#f895b5] animate-ui-fade">
             Perlu diperbaiki
           </span>
         ) : valid && validMessage ? (
-          <span className="text-[10.5px] font-semibold text-emerald-700 animate-ui-fade">
+          <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 animate-ui-fade">
             {validMessage}
           </span>
         ) : null}
@@ -144,7 +151,7 @@ export const ValidatedField: React.FC<ValidatedFieldProps> = ({
           id={feedbackId}
           role="alert"
           aria-live="polite"
-          className="flex items-start gap-1.5 text-[11px] font-medium text-rose-600 leading-snug animate-ui-slide-down"
+          className="flex items-start gap-1.5 text-xs font-medium text-[#C11448] dark:text-[#f895b5] leading-[1.5] animate-ui-slide-down"
         >
           <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
           <span>{error}</span>
@@ -152,13 +159,13 @@ export const ValidatedField: React.FC<ValidatedFieldProps> = ({
       ) : valid && validMessage ? (
         <p
           id={feedbackId}
-          className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-700 leading-snug animate-ui-fade"
+          className="flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 leading-[1.5] animate-ui-fade"
         >
           <CheckCircle2 className="w-3.5 h-3.5 shrink-0 animate-ui-check" />
           <span>{validMessage}</span>
         </p>
       ) : hint ? (
-        <p id={feedbackId} className="text-[11px] text-gray-500 leading-snug">
+        <p id={feedbackId} className="text-xs text-[#525866] dark:text-gray-400 leading-[1.5]">
           {hint}
         </p>
       ) : null}

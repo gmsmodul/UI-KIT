@@ -26,6 +26,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { UiDocPage, UiDocSection } from './UiDocBlock';
 import { CustomSelect } from '../ui/CustomSelect';
+import { ToggleSwitch } from '../ui/ToggleSwitch';
 import { MobileNavUiKitDemo } from './MobileNavUiKitDemo';
 import { HorizontalSlideTrack } from '../ui/HorizontalSlideTrack';
 import { VerticalScrollTrack, VerticalScrollAccent } from '../ui/VerticalScrollTrack';
@@ -33,6 +34,7 @@ import { ElasticPullToRefresh } from '../ui/ElasticPullToRefresh';
 import { MotionUiKit } from './MotionUiKit';
 import { AppOptimizationUiKit } from './AppOptimizationUiKit';
 import { VisualUxTricksUiKit } from './VisualUxTricksUiKit';
+import { FiveUiRulesUiKit } from './FiveUiRulesUiKit';
 import { DraggableUiKit } from './DraggableUiKit';
 import { GanttChartUiKit } from './GanttChartUiKit';
 import { QuickAccessUiKit } from './QuickAccessUiKit';
@@ -1369,6 +1371,10 @@ export const OtherMultimediaUiKit: React.FC<OtherMultimediaUiKitProps> = ({ acti
         <VisualUxTricksUiKit />
       )}
 
+      {(category === 'all' || category === 'behavioral') && isVisible('uiuxrules5core') && (
+        <FiveUiRulesUiKit />
+      )}
+
       {(category === 'all' || category === 'behavioral') && isVisible('scrollspy') && (
         <UiDocPage
           title="Scroll Spy"
@@ -1501,7 +1507,7 @@ export const OtherMultimediaUiKit: React.FC<OtherMultimediaUiKitProps> = ({ acti
           >
             <div className="space-y-5">
               {/* Interactive Modal + Table Preview matching uploaded screenshot */}
-              <div className="rounded-2xl border border-gray-300 bg-white shadow-[0_18px_40px_-14px_rgba(15,23,42,0.12)] overflow-hidden">
+              <div className="rounded-2xl border border-gray-300 bg-white shadow-layered overflow-hidden">
                 {/* Modal Top Header */}
                 <div className="px-4 sm:px-5 pt-4 pb-2 flex items-center justify-between">
                   <div>
@@ -1577,27 +1583,19 @@ export const OtherMultimediaUiKit: React.FC<OtherMultimediaUiKitProps> = ({ acti
                                 const on = row[toggleField];
                                 return (
                                   <td key={toggleField} className="py-3 px-3 text-center">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
+                                    <ToggleSwitch
+                                      size="sm"
+                                      color="dark"
+                                      checked={on}
+                                      ariaLabel={`Toggle ${toggleField}`}
+                                      onChange={(next) =>
                                         setScrollMatrixRows((prev) =>
                                           prev.map((r, rIdx) =>
-                                            rIdx === idx
-                                              ? { ...r, [toggleField]: !r[toggleField] }
-                                              : r
+                                            rIdx === idx ? { ...r, [toggleField]: next } : r
                                           )
                                         )
                                       }
-                                      className={`w-9 h-5 rounded-full p-0.5 inline-flex items-center transition-colors duration-200 cursor-pointer ${
-                                        on ? 'bg-[#0F172A]' : 'bg-gray-300'
-                                      }`}
-                                    >
-                                      <span
-                                        className={`w-4 h-4 rounded-full bg-white shadow-2xs transition-transform duration-200 ${
-                                          on ? 'translate-x-4' : 'translate-x-0'
-                                        }`}
-                                      />
-                                    </button>
+                                    />
                                   </td>
                                 );
                               })}

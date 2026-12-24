@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
+import zlib from 'zlib';
 import { fileURLToPath } from 'url';
 import { WebSocket, WebSocketServer } from 'ws';
 import { LiveQuizRoomManager } from './server/liveQuizRooms.ts';
@@ -22,6 +23,35 @@ const batchDb = new BatchDatabaseManager();
 const wss = new WebSocketServer({ noServer: true });
 
 app.use(express.json({ limit: '10mb' }));
+
+// Lightweight native gzip compression for /api JSON payloads >= 1KB
+app.use('/api', (req: Request, res: Response, next: express.NextFunction) => {
+  const acceptEncoding = String(req.headers['accept-encoding'] || '');
+  if (!acceptEncoding.includes('gzip')) {
+    next();
+    return;
+  }
+
+  const originalJson = res.json.bind(res);
+  res.json = ((body: unknown) => {
+    try {
+      const raw = Buffer.from(JSON.stringify(body), 'utf8');
+      if (raw.length < 1024) {
+        return originalJson(body);
+      }
+      const compressed = zlib.gzipSync(raw, { level: zlib.constants.Z_BEST_SPEED });
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Vary', 'Accept-Encoding');
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Content-Length', String(compressed.length));
+      return res.send(compressed);
+    } catch {
+      return originalJson(body);
+    }
+  }) as Response['json'];
+
+  next();
+});
 
 // In-memory data store seeded for backend endpoints
 let exams = [
@@ -201,10 +231,9 @@ app.get('/healthz', (_req: Request, res: Response) => {
 async function startServer() {
   const distDir = path.resolve(__dirname, 'dist');
   const distIndex = path.join(distDir, 'index.html');
-  const shouldServeStatic =
-    process.env.NODE_ENV === 'production' || fs.existsSync(distIndex);
+  const isProduction = process.env.NODE_ENV === 'production';
 
-  if (!shouldServeStatic) {
+  if (!isProduction) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
@@ -212,15 +241,50 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    app.use(express.static(distDir));
+    app.use(
+      '/assets',
+      express.static(path.join(distDir, 'assets'), {
+        immutable: true,
+        maxAge: '1y',
+        fallthrough: true,
+        setHeaders: (res) => {
+          res.setHeader('Vary', 'Accept-Encoding');
+        },
+      })
+    );
+
+    // Return 404 (not index.html) for missing/stale hashed chunks so browsers don't parse HTML as JS
+    app.use('/assets', (_req: Request, res: Response) => {
+      res.status(404).type('text/plain').send('Asset not found');
+    });
+
+    app.use(
+      express.static(distDir, {
+        index: false,
+        setHeaders: (res) => {
+          res.setHeader('Vary', 'Accept-Encoding');
+        },
+      })
+    );
+
     app.get('*', (_req: Request, res: Response) => {
       if (fs.existsSync(distIndex)) {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
         res.sendFile(distIndex);
       } else {
         res.status(200).send('OK');
       }
     });
   }
+
+  // Gracefully catch transient static file ENOENT errors without noisy server crashes
+  app.use((err: NodeJS.ErrnoException, _req: Request, res: Response, next: express.NextFunction) => {
+    if (err && err.code === 'ENOENT') {
+      res.status(404).type('text/plain').send('Not found');
+      return;
+    }
+    next(err);
+  });
 
   const httpServer = http.createServer(app);
 

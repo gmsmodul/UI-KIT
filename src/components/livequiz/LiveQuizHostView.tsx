@@ -38,6 +38,7 @@ import type {
   LiveQuizSettings,
 } from '../../types';
 import type { WsConnectionStatus } from '../../hooks/useLiveQuizSocket';
+import { ToggleSwitch } from '../ui/ToggleSwitch';
 import { useApp } from '../../context/AppContext';
 import {
   WAYGROUND_ARENA_SHELL,
@@ -503,26 +504,17 @@ export const LiveQuizHostView: React.FC<LiveQuizHostViewProps> = ({
                           <div className="text-[13px] font-semibold text-white">{opt.label}</div>
                           <div className="text-[11.5px] text-white/60">{opt.desc}</div>
                         </div>
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={enabled}
-                          onClick={() =>
+                        <ToggleSwitch
+                          color="emerald"
+                          checked={enabled}
+                          ariaLabel={opt.label}
+                          onChange={(next) =>
                             onUpdateSettings(roomState.mode, {
                               ...roomState.settings,
-                              [opt.key]: !enabled,
+                              [opt.key]: next,
                             })
                           }
-                          className={`w-10 h-6 rounded-full p-0.5 transition-colors shrink-0 cursor-pointer ${
-                            enabled ? 'bg-[#00C985]' : 'bg-white/20'
-                          }`}
-                        >
-                          <span
-                            className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${
-                              enabled ? 'translate-x-4' : 'translate-x-0'
-                            }`}
-                          />
-                        </button>
+                        />
                       </label>
                     );
                   })}

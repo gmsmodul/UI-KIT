@@ -821,7 +821,7 @@ export const KanbanBoardUiKit: React.FC = () => {
               transform: `scale(1.04) rotate(${dragOverlay.tilt.toFixed(2)}deg)`,
               transition: 'transform 90ms cubic-bezier(0.23, 1, 0.32, 1)',
             }}
-            className="rounded-xl border-2 border-[#ee2e65] bg-white dark:bg-[#252A34] p-3 space-y-2.5 shadow-[0_24px_48px_-12px_rgba(15,23,42,0.28)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_28px_56px_-12px_rgba(0,0,0,0.8)]"
+            className="rounded-xl border-2 border-[#ee2e65] bg-white dark:bg-[#252A34] p-3 space-y-2.5 shadow-layered-float"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-[11px] text-gray-600 dark:text-gray-300 font-medium min-w-0 truncate tabular-nums">

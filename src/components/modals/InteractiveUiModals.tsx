@@ -33,7 +33,7 @@ const DemoModalSheet: React.FC<{
       <div
         ref={setSheetElement}
         {...sheetGestureProps}
-        className="w-full sm:max-w-lg bg-white dark:bg-[#252A34] border border-transparent dark:border-white/[0.14] rounded-t-[28px] sm:rounded-[26px] p-6 space-y-4 shadow-2xl dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_28px_64px_-14px_rgba(0,0,0,0.78)] animate-bottom-sheet"
+        className="w-full sm:max-w-lg bg-white dark:bg-[#252A34] border border-transparent dark:border-white/[0.14] rounded-t-[28px] sm:rounded-[26px] p-6 space-y-4 shadow-2xl animate-bottom-sheet"
       >
         <div
           data-sheet-handle="true"
@@ -43,7 +43,7 @@ const DemoModalSheet: React.FC<{
         </div>
         <div className="flex items-center justify-between pb-3 border-b border-black/[0.12] dark:border-white/[0.10]">
           <div>
-            <span className="text-[10.5px] font-bold uppercase text-[#ee2e65]">
+            <span className="text-[10.5px] font-bold uppercase text-[#9D113C] dark:text-[#f895b5]">
               Modal Variant · {variant.toUpperCase()}
             </span>
             <h3 className="text-[17px] font-semibold text-[#1C1D21] dark:text-[#F3F4F6]">
@@ -56,7 +56,8 @@ const DemoModalSheet: React.FC<{
           </div>
           <button
             onClick={animateClose}
-            className="w-8 h-8 rounded-full text-gray-600 dark:text-gray-300 hover:bg-[#F4F5F8] dark:hover:bg-[#373E4C] hover:rotate-90 transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-95 flex items-center justify-center cursor-pointer"
+            aria-label="Close modal"
+            className="touch-target-44 w-8 h-8 rounded-full text-gray-600 dark:text-gray-300 hover:bg-[#F4F5F8] dark:hover:bg-[#373E4C] hover:rotate-90 transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-95 flex items-center justify-center cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -76,7 +77,7 @@ const DemoModalSheet: React.FC<{
           </p>
         )}
 
-        <div className="flex justify-end gap-2.5 pt-3 border-t border-black/[0.12] dark:border-white/[0.10]">
+        <div className="flex justify-end gap-2 pt-3 border-t border-black/[0.12] dark:border-white/[0.10]">
           <button
             onClick={animateClose}
             className={ACTION_BTN_SECONDARY}
@@ -130,7 +131,7 @@ const DrawerSpecSheet: React.FC<{
       <div
         ref={isBottomDrawer ? setSheetElement : undefined}
         {...(isBottomDrawer ? sheetGestureProps : {})}
-        className={`bg-white dark:bg-[#252A34] border border-transparent dark:border-white/[0.14] shadow-2xl dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_28px_64px_-14px_rgba(0,0,0,0.78)] p-6 flex flex-col justify-between transition-all duration-[260ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
+        className={`bg-white dark:bg-[#252A34] border border-transparent dark:border-white/[0.14] shadow-2xl p-6 flex flex-col justify-between transition-all duration-[260ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
           spec.dir === 'left'
             ? 'w-80 max-w-[85vw] h-full mr-auto rounded-r-[28px] animate-ui-drawer-left'
             : spec.dir === 'right'
@@ -151,14 +152,15 @@ const DrawerSpecSheet: React.FC<{
           )}
           <div className="flex items-center justify-between pb-3 border-b border-black/[0.12] dark:border-white/[0.10]">
             <div>
-              <span className="text-[10.5px] font-bold uppercase text-[#ee2e65]">
+              <span className="text-[10.5px] font-bold uppercase text-[#9D113C] dark:text-[#f895b5]">
                 {spec.type} · {spec.dir.toUpperCase()} Placement
               </span>
               <h3 className="text-[17px] font-semibold text-[#1C1D21] dark:text-[#F3F4F6]">UI KIT {spec.dir} Panel</h3>
             </div>
             <button
               onClick={handleClose}
-              className="w-8 h-8 rounded-full text-gray-600 dark:text-gray-300 hover:bg-[#F4F5F8] dark:hover:bg-[#373E4C] hover:rotate-90 transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-95 flex items-center justify-center cursor-pointer"
+              aria-label={`Close ${spec.type}`}
+              className="touch-target-44 w-8 h-8 rounded-full text-gray-600 dark:text-gray-300 hover:bg-[#F4F5F8] dark:hover:bg-[#373E4C] hover:rotate-90 transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-95 flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -206,7 +208,7 @@ const SweetAlertSheet: React.FC<{
         ref={setSheetElement}
         {...sheetGestureProps}
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-sm bg-white dark:bg-[#252A34] border border-transparent dark:border-white/[0.14] rounded-t-[28px] sm:rounded-[26px] p-6 text-center space-y-3 shadow-2xl dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_28px_64px_-14px_rgba(0,0,0,0.78)] animate-bottom-sheet"
+        className="w-full sm:max-w-sm bg-white dark:bg-[#252A34] border border-transparent dark:border-white/[0.14] rounded-t-[28px] sm:rounded-[26px] p-6 text-center space-y-3 shadow-2xl animate-bottom-sheet"
       >
         <div
           data-sheet-handle="true"
@@ -226,7 +228,7 @@ const SweetAlertSheet: React.FC<{
         <h3 className="text-[17px] font-bold text-[#1C1D21] dark:text-[#F3F4F6]">
           {type === 'success' ? 'Good job!' : 'Are you sure?'}
         </h3>
-        <p className="text-[12.5px] text-[#5A5D67] dark:text-gray-300">
+        <p className="text-[12.5px] text-[#5A5D67] dark:text-gray-300 leading-relaxed">
           {type === 'success'
             ? 'Your UI KIT design token updates have been published.'
             : 'You will not be able to recover this deleted record!'}
@@ -281,7 +283,7 @@ const SessionTimeoutSheet: React.FC<{
         ref={setSheetElement}
         {...sheetGestureProps}
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-sm bg-white dark:bg-[#252A34] border border-transparent dark:border-white/[0.14] rounded-t-[28px] sm:rounded-[26px] p-6 space-y-3 shadow-2xl dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_28px_64px_-14px_rgba(0,0,0,0.78)] animate-bottom-sheet"
+        className="w-full sm:max-w-sm bg-white dark:bg-[#252A34] border border-transparent dark:border-white/[0.14] rounded-t-[28px] sm:rounded-[26px] p-6 space-y-3 shadow-2xl animate-bottom-sheet"
       >
         <div
           data-sheet-handle="true"
@@ -293,7 +295,7 @@ const SessionTimeoutSheet: React.FC<{
           <Clock className="w-5 h-5" />
           <h3 className="text-[16px] font-bold text-[#1C1D21] dark:text-[#F3F4F6]">Session Timeout Warning</h3>
         </div>
-        <p className="text-[12.5px] text-[#5A5D67] dark:text-gray-300">
+        <p className="text-[12.5px] text-[#5A5D67] dark:text-gray-300 leading-relaxed">
           Your UI KIT workspace session will automatically lock in <strong>00:59</strong> due to inactivity.
         </p>
         <div className="flex gap-2 pt-2">

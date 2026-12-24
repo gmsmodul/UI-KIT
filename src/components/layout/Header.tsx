@@ -11,13 +11,14 @@ import {
   Moon,
   User,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useApp } from '../../context/AppContext';
 import { PASTEL_THEMES } from '../../constants/theme';
 import { getOrderedDirection } from '../ui/PageTransition';
 import { UI_KIT_CATALOG } from '../uikit/uiKitCatalog';
 import { getUiKitCategoryIcon } from '../uikit/uiKitIcons';
 import { playUiMotionSound } from '../../utils/uiMotionSound';
+import { getCappedStaggerDelaySec } from '../../utils/motionRules';
 
 const UI_KIT_ORDER = UI_KIT_CATALOG.flatMap((g) =>
   g.items.map((item) => `${g.id}::${item.label}`)
@@ -44,6 +45,7 @@ export const Header: React.FC = () => {
   } = useApp();
 
   const isProfilePage = activePage === 'profile';
+  const prefersReduced = Boolean(useReducedMotion());
 
   const direction = getOrderedDirection(
     `${prevUiCategory}::${prevUiSubJump}`,
@@ -126,7 +128,7 @@ export const Header: React.FC = () => {
   };
 
   return (
-    <header className="relative z-30 h-16 px-4 sm:px-7 border-b border-[#E4E7EE] dark:border-white/[0.08] flex items-center justify-between gap-3 sm:gap-4 shrink-0 bg-white dark:bg-[#121418] no-print transition-colors duration-200">
+    <header className="relative z-30 h-16 px-4 sm:px-6 border-b border-[#E4E7EE] dark:border-white/[0.08] flex items-center justify-between gap-4 shrink-0 bg-white dark:bg-[#121418] no-print transition-colors duration-200">
       <div className="relative flex items-center gap-3 min-w-0 flex-1 overflow-hidden">
         {/* Mobile Header Left: Clean Category Icon + Active Component/Page Title */}
         <div className="flex md:hidden items-center min-w-0 flex-1 relative">
@@ -219,7 +221,7 @@ export const Header: React.FC = () => {
       </div>
 
       {/* Top Right UI KIT Utility Icons */}
-      <div className="flex items-center gap-2 sm:gap-2.5 relative shrink-0">
+      <div className="flex items-center gap-2 relative shrink-0">
         {/* Theme Toggle Button (placed immediately to the left of the Notification button) */}
         <button
           type="button"
@@ -229,7 +231,7 @@ export const Header: React.FC = () => {
           }}
           aria-label={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
           title={theme === 'dark' ? 'Tema Terang (Light)' : 'Tema Gelap (Dark)'}
-          className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+          className={`touch-target-44 w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
             theme === 'dark'
               ? 'bg-[#1B1E24] border-white/[0.14] text-[#C6F135] hover:bg-[#232730]'
               : 'border-black/[0.14] text-[#1C1D21] hover:bg-[#F4F5F8]'
@@ -249,7 +251,7 @@ export const Header: React.FC = () => {
             }
             aria-label="UI KIT Updates"
             title="UI KIT Changelog & Updates"
-            className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors relative cursor-pointer ${
+            className={`touch-target-44 w-9 h-9 rounded-full border flex items-center justify-center transition-colors relative cursor-pointer ${
               updatesOpen
                 ? 'bg-[#FEF1F5] dark:bg-[#ee2e65]/20 text-[#9D113C] dark:text-[#f895b5] border-[#FBC2D4] dark:border-[#ee2e65]/40'
                 : 'border-black/[0.14] dark:border-white/[0.12] text-[#1C1D21] dark:text-gray-200 hover:bg-[#F4F5F8] dark:hover:bg-[#1B1E24]'
@@ -263,92 +265,139 @@ export const Header: React.FC = () => {
             )}
           </button>
 
-          {updatesOpen &&
+          {typeof document !== 'undefined' &&
             createPortal(
-              <div
-                ref={popoverRef}
-                data-no-pull="true"
-                style={{
-                  top: popoverCoords.top,
-                  right: popoverCoords.isSm ? popoverCoords.right : 12,
-                  left: popoverCoords.isSm ? undefined : 12,
-                }}
-                className="fixed sm:w-[380px] bg-white dark:bg-[#252A34] rounded-[24px] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.22)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_56px_-12px_rgba(0,0,0,0.75)] border border-black/[0.14] dark:border-white/[0.14] p-4 z-[9999] space-y-3 animate-ui-pop"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[15px] font-semibold text-[#1C1D21] dark:text-gray-100">UI KIT Updates</span>
-                    {unreadUiUpdatesCount > 0 && (
-                      <span className="px-2 py-0.5 rounded-full bg-[#FEF1F5] dark:bg-[#ee2e65]/20 text-[#9D113C] dark:text-[#f895b5] text-[10.5px] font-bold tabular-nums">
-                        {unreadUiUpdatesCount} New
-                      </span>
-                    )}
-                  </div>
-                  <button
-                    onClick={markAllUiUpdatesRead}
-                    className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#ee2e65] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+              <AnimatePresence>
+                {updatesOpen && (
+                  <motion.div
+                    ref={popoverRef}
+                    data-no-pull="true"
+                    initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.96 }}
+                    animate={
+                      prefersReduced
+                        ? { opacity: 1, transition: { duration: 0.15 } }
+                        : {
+                            opacity: 1,
+                            y: 0,
+                            scale: 1,
+                            transition: { type: 'spring', stiffness: 440, damping: 30, mass: 0.78 },
+                          }
+                    }
+                    exit={
+                      prefersReduced
+                        ? { opacity: 0, transition: { duration: 0.1 } }
+                        : {
+                            opacity: 0,
+                            y: -6,
+                            scale: 0.96,
+                            transition: { duration: 0.12, ease: [0.23, 1, 0.32, 1] },
+                          }
+                    }
+                    style={{
+                      top: popoverCoords.top,
+                      right: popoverCoords.isSm ? popoverCoords.right : 12,
+                      left: popoverCoords.isSm ? undefined : 12,
+                    }}
+                    className="fixed sm:w-[380px] bg-white dark:bg-[#252A34] rounded-[24px] shadow-layered-float border border-black/[0.14] dark:border-white/[0.14] p-4 z-[9999] space-y-3 origin-top-right"
                   >
-                    <CheckCheck className="w-3.5 h-3.5 sm:hidden shrink-0" />
-                    <span className="sm:hidden">Read</span>
-                    <span className="hidden sm:inline">Mark all read</span>
-                  </button>
-                </div>
-
-                {/* Segmented Filter Control */}
-                <div className="flex items-center gap-1 bg-gray-100 dark:bg-[#1E222B] p-0.5 rounded-lg">
-                  {(['All', 'Unread'] as const).map((tab) => (
-                    <button
-                      key={tab}
-                      onClick={() => setUpdatesFilter(tab)}
-                      className={`flex-1 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                        updatesFilter === tab
-                          ? 'bg-white dark:bg-[#373E4C] text-gray-900 dark:text-white shadow-2xs'
-                          : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
-                      }`}
-                    >
-                      {tab}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Updates List */}
-                <div className="max-h-[60vh] sm:max-h-72 overflow-y-auto space-y-2 pr-0.5 overscroll-contain">
-                  {filteredUpdates.map((item) => {
-                    const themeCfg = PASTEL_THEMES[item.theme] || PASTEL_THEMES.periwinkle;
-                    return (
-                      <button
-                        key={item.id}
-                        onClick={() => {
-                          handleUiUpdateClick(item);
-                          setUpdatesOpen(false);
-                        }}
-                        className={`w-full text-left p-3 rounded-xl border transition-all flex items-start gap-3 cursor-pointer ${
-                          item.unread
-                            ? `${themeCfg.bg} dark:bg-[#2E3440] border-black/[0.12] dark:border-white/[0.12]`
-                            : 'bg-gray-50 dark:bg-[#1E222B]/85 border-gray-300 dark:border-white/[0.08] hover:bg-gray-100/70 dark:hover:bg-[#2E3440]'
-                        }`}
-                      >
-                        <span className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${item.unread ? themeCfg.dot : 'bg-gray-400'}`} />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">{item.title}</span>
-                            <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0">{item.time}</span>
-                          </div>
-                          <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5 line-clamp-2">{item.desc}</p>
-                          <span className="inline-block mt-1.5 text-xs font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-[#373E4C] text-gray-900 dark:text-gray-100 shadow-2xs dark:border dark:border-white/[0.10]">
-                            Jump to {item.itemLabel} →
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[15px] font-semibold text-[#1C1D21] dark:text-gray-100">UI KIT Updates</span>
+                        {unreadUiUpdatesCount > 0 && (
+                          <span className="px-2 py-0.5 rounded-full bg-[#FEF1F5] dark:bg-[#ee2e65]/20 text-[#9D113C] dark:text-[#f895b5] text-[10.5px] font-bold tabular-nums">
+                            {unreadUiUpdatesCount} New
                           </span>
-                        </div>
+                        )}
+                      </div>
+                      <button
+                        onClick={markAllUiUpdatesRead}
+                        className="touch-target-44 inline-flex items-center justify-center gap-1 text-[11.5px] font-semibold text-[#9D113C] dark:text-[#f895b5] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        <CheckCheck className="w-3.5 h-3.5 sm:hidden shrink-0" />
+                        <span className="sm:hidden">Read</span>
+                        <span className="hidden sm:inline">Mark all read</span>
                       </button>
-                    );
-                  })}
-                  {filteredUpdates.length === 0 && (
-                    <div className="text-center py-8 text-xs text-gray-500 dark:text-gray-400">
-                      All UI KIT updates have been reviewed.
                     </div>
-                  )}
-                </div>
-              </div>,
+
+                    {/* Segmented Filter Control */}
+                    <div className="flex items-center gap-1 bg-gray-100 dark:bg-[#1E222B] p-0.5 rounded-lg">
+                      {(['All', 'Unread'] as const).map((tab) => (
+                        <button
+                          key={tab}
+                          onClick={() => setUpdatesFilter(tab)}
+                          className={`flex-1 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                            updatesFilter === tab
+                              ? 'bg-white dark:bg-[#373E4C] text-gray-900 dark:text-white shadow-2xs'
+                              : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
+                          }`}
+                        >
+                          {tab}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Updates List · 40ms cascade capped at 300ms on open; all rows exit together on close */}
+                    <div className="max-h-[60vh] sm:max-h-72 overflow-y-auto space-y-2 pr-0.5 overscroll-contain">
+                      {filteredUpdates.map((item, idx) => {
+                        const themeCfg = PASTEL_THEMES[item.theme] || PASTEL_THEMES.periwinkle;
+                        const rowDelay = prefersReduced
+                          ? 0
+                          : getCappedStaggerDelaySec(idx, filteredUpdates.length, 40, 300);
+                        return (
+                          <motion.button
+                            key={item.id}
+                            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                            animate={{
+                              opacity: 1,
+                              y: 0,
+                              transition: prefersReduced
+                                ? { duration: 0.14 }
+                                : {
+                                    delay: rowDelay,
+                                    type: 'spring',
+                                    stiffness: 440,
+                                    damping: 30,
+                                    mass: 0.78,
+                                  },
+                            }}
+                            exit={{
+                              opacity: 0,
+                              y: prefersReduced ? 0 : -4,
+                              transition: { duration: 0.11, delay: 0, ease: [0.23, 1, 0.32, 1] },
+                            }}
+                            onClick={() => {
+                              handleUiUpdateClick(item);
+                              setUpdatesOpen(false);
+                            }}
+                            className={`w-full text-left p-3 rounded-xl border transition-colors flex items-start gap-3 cursor-pointer ${
+                              item.unread
+                                ? `${themeCfg.bg} dark:bg-[#2E3440] border-black/[0.12] dark:border-white/[0.12]`
+                                : 'bg-gray-50 dark:bg-[#1E222B]/85 border-gray-300 dark:border-white/[0.08] hover:bg-gray-100/70 dark:hover:bg-[#2E3440]'
+                            }`}
+                          >
+                            <span className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${item.unread ? themeCfg.dot : 'bg-gray-400'}`} />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">{item.title}</span>
+                                <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0">{item.time}</span>
+                              </div>
+                              <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5 line-clamp-2">{item.desc}</p>
+                              <span className="inline-block mt-1.5 text-xs font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-[#373E4C] text-gray-900 dark:text-gray-100 shadow-2xs dark:border dark:border-white/[0.10]">
+                                Jump to {item.itemLabel} →
+                              </span>
+                            </div>
+                          </motion.button>
+                        );
+                      })}
+                      {filteredUpdates.length === 0 && (
+                        <div className="text-center py-8 text-xs text-gray-500 dark:text-gray-400">
+                          All UI KIT updates have been reviewed.
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>,
               document.body
             )}
         </div>
@@ -358,7 +407,7 @@ export const Header: React.FC = () => {
           onClick={handleHeaderSearch}
           title="Search UI KIT Components (/)"
           aria-label="Search UI KIT Components"
-          className="w-9 h-9 rounded-full border border-black/[0.14] dark:border-white/[0.12] flex items-center justify-center text-[#1C1D21] dark:text-gray-200 hover:bg-[#FEF1F5] dark:hover:bg-[#1B1E24] hover:text-[#ee2e65] dark:hover:text-[#ee2e65] hover:border-[#FBC2D4] dark:hover:border-[#ee2e65]/50 transition-colors cursor-pointer"
+          className="touch-target-44 w-9 h-9 rounded-full border border-black/[0.14] dark:border-white/[0.12] flex items-center justify-center text-[#1C1D21] dark:text-gray-200 hover:bg-[#FEF1F5] dark:hover:bg-[#1B1E24] hover:text-[#9D113C] dark:hover:text-[#f895b5] hover:border-[#FBC2D4] dark:hover:border-[#ee2e65]/50 transition-colors cursor-pointer"
         >
           <Search className="w-4 h-4" />
         </button>
@@ -368,7 +417,7 @@ export const Header: React.FC = () => {
           onClick={handlePrintPdf}
           title="Export Component Sheet PDF"
           aria-label="Export Component Sheet PDF"
-          className="hidden sm:flex w-9 h-9 rounded-full border border-black/[0.14] dark:border-white/[0.12] items-center justify-center text-[#1C1D21] dark:text-gray-200 hover:bg-[#FEF1F5] dark:hover:bg-[#1B1E24] hover:text-[#ee2e65] dark:hover:text-[#ee2e65] hover:border-[#FBC2D4] dark:hover:border-[#ee2e65]/50 transition-colors cursor-pointer"
+          className="touch-target-44 hidden sm:flex w-9 h-9 rounded-full border border-black/[0.14] dark:border-white/[0.12] items-center justify-center text-[#1C1D21] dark:text-gray-200 hover:bg-[#FEF1F5] dark:hover:bg-[#1B1E24] hover:text-[#9D113C] dark:hover:text-[#f895b5] hover:border-[#FBC2D4] dark:hover:border-[#ee2e65]/50 transition-colors cursor-pointer"
         >
           <Download className="w-4 h-4" />
         </button>

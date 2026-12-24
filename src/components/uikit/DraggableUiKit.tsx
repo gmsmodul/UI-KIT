@@ -802,7 +802,7 @@ export const DraggableUiKit: React.FC = () => {
               transform: 'scale(1.035)',
               transition: 'transform 140ms cubic-bezier(0.23, 1, 0.32, 1)',
             }}
-            className="rounded-xl border-2 border-[#ee2e65] bg-white dark:bg-[#252A34] p-3 shadow-[0_20px_40px_-12px_rgba(15,23,42,0.22)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_54px_-12px_rgba(0,0,0,0.78)] space-y-2.5"
+            className="rounded-xl border-2 border-[#ee2e65] bg-white dark:bg-[#252A34] p-3 shadow-layered-float space-y-2.5"
           >
             <div
               className={`h-16 rounded-lg ${activeGridCard.accentBg} ${activeGridCard.accentText} overflow-hidden flex items-center justify-center px-2`}
@@ -840,7 +840,7 @@ export const DraggableUiKit: React.FC = () => {
               transform: `scale(1.04) rotate(${miniDragOverlay.tilt.toFixed(2)}deg)`,
               transition: 'transform 90ms cubic-bezier(0.23, 1, 0.32, 1)',
             }}
-            className="rounded-xl border-2 border-[#ee2e65] bg-white dark:bg-[#252A34] p-3 space-y-2 shadow-[0_24px_48px_-12px_rgba(15,23,42,0.26)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_28px_58px_-12px_rgba(0,0,0,0.82)]"
+            className="rounded-xl border-2 border-[#ee2e65] bg-white dark:bg-[#252A34] p-3 space-y-2 shadow-layered-float"
           >
             <div className="flex items-center justify-between gap-2 text-[11px]">
               <div className="flex items-center gap-1.5 text-gray-600 dark:text-gray-400 tabular-nums">

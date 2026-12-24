@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { ProfileCard } from '../ui/ProfileCard';
+import { ToggleSwitch } from '../ui/ToggleSwitch';
 
 interface ActiveSession {
   id: string;
@@ -160,10 +161,10 @@ export const ProfilePage: React.FC = () => {
 
   return (
     <div className="flex-1 min-h-0 w-full overflow-y-auto overscroll-contain bg-white dark:bg-[#121418] transition-colors duration-200">
-      <div className="max-w-6xl mx-auto px-4 sm:px-7 py-6 sm:py-8 space-y-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
         {/* Top Back Action & Page Title */}
         <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#E4E7EE] dark:border-white/[0.08]">
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <button
               type="button"
               onClick={() => setActivePage('uikit')}
@@ -193,7 +194,7 @@ export const ProfilePage: React.FC = () => {
         </div>
 
         {/* Main 2-Column Layout: Sticky Portrait Profile Card (Left) + Editable Account & Settings (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column: Glassmorphic Portrait Profile Card */}
           <div className="lg:col-span-5 xl:col-span-4 flex flex-col items-center gap-4 lg:sticky lg:top-6">
             <ProfileCard
@@ -268,9 +269,9 @@ export const ProfilePage: React.FC = () => {
             {/* Account Details Form */}
             <form
               onSubmit={handleSaveProfile}
-              className="rounded-2xl bg-white dark:bg-[#16191F] border border-[#E4E7EE] dark:border-white/[0.08] p-5 sm:p-6 space-y-5"
+              className="rounded-2xl bg-white dark:bg-[#16191F] border border-[#E4E7EE] dark:border-white/[0.08] p-4 sm:p-6 space-y-6"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-[#E4E7EE] dark:border-white/[0.08]">
+              <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E4E7EE] dark:border-white/[0.08]">
                 <div>
                   <h2 className="text-[15px] font-semibold text-[#1C1D21] dark:text-[#F3F4F6]">
                     Informasi Akun
@@ -390,7 +391,7 @@ export const ProfilePage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={!hasChanges}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                  className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
                     hasChanges
                       ? 'bg-[#ee2e65] hover:bg-[#d82358] text-white cursor-pointer shadow-xs'
                       : 'bg-gray-100 dark:bg-[#1F232C] text-gray-400 dark:text-gray-500 cursor-not-allowed'
@@ -548,21 +549,11 @@ export const ProfilePage: React.FC = () => {
                     </div>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={uiUpdatesNotify}
-                  onClick={() => setUiUpdatesNotify((v) => !v)}
-                  className={`w-10 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
-                    uiUpdatesNotify ? 'bg-[#ee2e65]' : 'bg-gray-300 dark:bg-gray-700'
-                  }`}
-                >
-                  <span
-                    className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${
-                      uiUpdatesNotify ? 'translate-x-4' : 'translate-x-0'
-                    }`}
-                  />
-                </button>
+                <ToggleSwitch
+                  checked={uiUpdatesNotify}
+                  onChange={setUiUpdatesNotify}
+                  ariaLabel="Notifikasi Pembaruan"
+                />
               </div>
 
               <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#F0F2F6] dark:border-white/[0.06]">
@@ -574,56 +565,48 @@ export const ProfilePage: React.FC = () => {
                     Kirim ringkasan perubahan via email
                   </div>
                 </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={weeklyDigest}
-                  onClick={() => setWeeklyDigest((v) => !v)}
-                  className={`w-10 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
-                    weeklyDigest ? 'bg-[#ee2e65]' : 'bg-gray-300 dark:bg-gray-700'
-                  }`}
-                >
-                  <span
-                    className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${
-                      weeklyDigest ? 'translate-x-4' : 'translate-x-0'
-                    }`}
-                  />
-                </button>
+                <ToggleSwitch
+                  checked={weeklyDigest}
+                  onChange={setWeeklyDigest}
+                  ariaLabel="Ringkasan Mingguan"
+                />
               </div>
             </div>
 
             {/* Security & Sessions */}
-            <div className="rounded-2xl bg-white dark:bg-[#16191F] border border-[#E4E7EE] dark:border-white/[0.08] p-5 sm:p-6 space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-[#E4E7EE] dark:border-white/[0.08]">
+            <div className="rounded-2xl bg-white dark:bg-[#16191F] border border-[#E4E7EE] dark:border-white/[0.08] p-4 sm:p-6 shadow-layered space-y-4">
+              <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#E4E7EE] dark:border-white/[0.08]">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-[#ee2e65]" />
                   <h2 className="text-[15px] font-semibold text-[#1C1D21] dark:text-[#F3F4F6]">
                     Keamanan &amp; Sesi Aktif
                   </h2>
                 </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={twoFactorEnabled}
-                  onClick={() => {
-                    setTwoFactorEnabled((prev) => {
-                      const next = !prev;
+                <div className="inline-flex items-center gap-2">
+                  <span
+                    className={`text-xs font-medium ${
+                      twoFactorEnabled
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : 'text-gray-500 dark:text-gray-400'
+                    }`}
+                  >
+                    2FA: {twoFactorEnabled ? 'Aktif' : 'Nonaktif'}
+                  </span>
+                  <ToggleSwitch
+                    size="sm"
+                    color="emerald"
+                    checked={twoFactorEnabled}
+                    ariaLabel="Autentikasi 2 Faktor"
+                    onChange={(next) => {
+                      setTwoFactorEnabled(next);
                       triggerToast(
                         'Autentikasi 2 Faktor',
                         next ? 'Verifikasi 2FA diaktifkan.' : 'Verifikasi 2FA dinonaktifkan.',
                         next ? 'success' : 'info'
                       );
-                      return next;
-                    });
-                  }}
-                  className={`inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer ${
-                    twoFactorEnabled
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-gray-500 dark:text-gray-400'
-                  }`}
-                >
-                  <span>2FA: {twoFactorEnabled ? 'Aktif' : 'Nonaktif'}</span>
-                </button>
+                    }}
+                  />
+                </div>
               </div>
 
               <div className="space-y-2.5">

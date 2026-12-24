@@ -1096,7 +1096,7 @@ export const TableUiKit: React.FC<TableUiKitProps> = ({ activeSubJump }) => {
                                 </button>
 
                                 {advanceMenuOpenId === row.id && (
-                                  <div className="absolute right-0 top-9 w-44 bg-white/95 backdrop-blur-sm rounded-xl shadow-[0_14px_28px_-10px_rgba(15,23,42,0.16)] border border-gray-300 p-1.5 z-40 space-y-1 text-left text-xs animate-ui-pop origin-top-right">
+                                  <div className="absolute right-0 top-9 w-44 bg-white/95 backdrop-blur-sm rounded-xl shadow-layered-float border border-gray-300 p-1.5 z-40 space-y-1 text-left text-xs animate-ui-pop origin-top-right">
                                     <button
                                       onClick={() => {
                                         setAdvanceMenuOpenId(null);

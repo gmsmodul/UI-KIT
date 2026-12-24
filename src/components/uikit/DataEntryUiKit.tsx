@@ -58,6 +58,7 @@ import { ToggleSwitch } from '../ui/ToggleSwitch';
 import { UiSkeletonSearchPanel } from '../ui/UiSkeleton';
 import { SelectCheckboxRadioUiKit } from './SelectCheckboxRadioUiKit';
 import { ToggleUiKit } from './ToggleUiKit';
+import { StructuredFormLayoutSection } from './StructuredFormLayoutUiKit';
 import { MenuUxRulesUiKit } from './MenuUxRulesUiKit';
 import {
   ACTION_BTN_PRIMARY,
@@ -1626,7 +1627,9 @@ export const DataEntryUiKit: React.FC<DataEntryUiKitProps> = ({ activeSubJump })
       {isVisible('formlayout') && (
         <UiDocPage
           title="Form Layout"
+          description="Panduan tata letak form berirama 8pt: label Sentence Case 13.5px (#374151), jarak label-input 8px, jarak baris 20–24px, sudut konsisten 8px (rounded-lg), border tegas #D1D5DB dengan focus ring Rose, dan maksimal 1 CTA utama."
           subLinks={[
+            { id: 'fl-structured-modal', label: 'Structured Modal Form (3-Group & 8pt)' },
             { id: 'fl-grid', label: 'Form grid' },
             { id: 'fl-gutters', label: 'Gutters' },
             { id: 'fl-icon', label: 'Form with icon' },
@@ -1634,36 +1637,77 @@ export const DataEntryUiKit: React.FC<DataEntryUiKitProps> = ({ activeSubJump })
             { id: 'fl-inline', label: 'Inline forms' },
           ]}
         >
+          <StructuredFormLayoutSection />
+
           <UiDocSection
             id="fl-grid"
             title="Form grid"
-            classesHint="grid grid-cols-1 sm:grid-cols-2 gap-3"
-            codeSnippet={`<div className="grid grid-cols-2 gap-3">\n  <input placeholder="Nama Depan" />\n  <input placeholder="Nama Belakang" />\n</div>`}
+            classesHint="grid grid-cols-1 sm:grid-cols-12 gap-4"
+            codeSnippet={`<div className="grid grid-cols-1 sm:grid-cols-12 gap-4">\n  <input className="sm:col-span-9 px-3.5 py-2.5 rounded-lg border border-[#D1D5DB]" placeholder="Nama bagian" />\n  <input className="sm:col-span-3 px-3.5 py-2.5 rounded-lg border border-[#D1D5DB]" placeholder="Hal. PDF" />\n</div>`}
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs max-w-xl">
-              <input type="text" placeholder="First name" defaultValue="James" className="w-full px-3 py-2 rounded-lg border border-gray-300" />
-              <input type="text" placeholder="Last name" defaultValue="Wilson" className="w-full px-3 py-2 rounded-lg border border-gray-300" />
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 max-w-xl">
+              <div className="sm:col-span-9 space-y-2">
+                <label className="block text-[13.5px] font-medium text-[#374151] dark:text-gray-200 leading-[1.4]">
+                  Nama depan &amp; lengkap
+                </label>
+                <input
+                  type="text"
+                  placeholder="Nama lengkap"
+                  defaultValue="James Wilson"
+                  className="w-full h-10 px-3.5 rounded-lg border border-[#D1D5DB] dark:border-white/[0.16] bg-white dark:bg-[#181B21] text-[13.5px] text-gray-900 dark:text-gray-100 leading-[1.5] outline-none focus:border-[#ee2e65] focus:ring-2 focus:ring-[#ee2e65]/20 transition-[border-color,box-shadow] duration-[180ms]"
+                />
+              </div>
+              <div className="sm:col-span-3 space-y-2">
+                <label className="block text-[13.5px] font-medium text-[#374151] dark:text-gray-200 leading-[1.4]">
+                  Kode unit
+                </label>
+                <input
+                  type="text"
+                  placeholder="302"
+                  defaultValue="302"
+                  className="w-full h-10 px-3.5 rounded-lg border border-[#D1D5DB] dark:border-white/[0.16] bg-white dark:bg-[#181B21] text-[13.5px] text-gray-900 dark:text-gray-100 leading-[1.5] tabular-nums outline-none focus:border-[#ee2e65] focus:ring-2 focus:ring-[#ee2e65]/20 transition-[border-color,box-shadow] duration-[180ms]"
+                />
+              </div>
             </div>
           </UiDocSection>
 
           <UiDocSection
             id="fl-gutters"
             title="Gutters"
-            classesHint="grid grid-cols-1 sm:grid-cols-2 gap-5"
-            codeSnippet={`<div className="grid grid-cols-2 gap-5">\n  <input placeholder="Email" />\n  <input placeholder="Password" />\n</div>`}
+            classesHint="grid grid-cols-1 sm:grid-cols-2 gap-6 (24px row rhythm)"
+            codeSnippet={`<div className="grid grid-cols-1 sm:grid-cols-2 gap-6">\n  <div className="space-y-2">\n    <label className="text-[13.5px] font-medium text-[#374151]">Email</label>\n    <input className="w-full h-10 px-3.5 rounded-lg border border-[#D1D5DB]" />\n  </div>\n</div>`}
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-xs max-w-xl">
-              <div>
-                <label className="font-semibold text-gray-700 block mb-1">Email</label>
-                <input type="email" placeholder="james@uikit.design" className="w-full px-3 py-2 rounded-lg border border-gray-300" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-xl">
+              <div className="space-y-2">
+                <label className="block text-[13.5px] font-medium text-[#374151] dark:text-gray-200 leading-[1.4]">
+                  Alamat email
+                </label>
+                <input
+                  type="email"
+                  placeholder="james@uikit.design"
+                  className="w-full h-10 px-3.5 rounded-lg border border-[#D1D5DB] dark:border-white/[0.16] bg-white dark:bg-[#181B21] text-[13.5px] text-gray-900 dark:text-gray-100 leading-[1.5] outline-none focus:border-[#ee2e65] focus:ring-2 focus:ring-[#ee2e65]/20 transition-[border-color,box-shadow] duration-[180ms]"
+                />
               </div>
-              <div>
-                <label className="font-semibold text-gray-700 block mb-1">Password</label>
-                <input type="password" defaultValue="password123" className="w-full px-3 py-2 rounded-lg border border-gray-300" />
+              <div className="space-y-2">
+                <label className="block text-[13.5px] font-medium text-[#374151] dark:text-gray-200 leading-[1.4]">
+                  Kata sandi
+                </label>
+                <input
+                  type="password"
+                  defaultValue="password123"
+                  className="w-full h-10 px-3.5 rounded-lg border border-[#D1D5DB] dark:border-white/[0.16] bg-white dark:bg-[#181B21] text-[13.5px] text-gray-900 dark:text-gray-100 leading-[1.5] outline-none focus:border-[#ee2e65] focus:ring-2 focus:ring-[#ee2e65]/20 transition-[border-color,box-shadow] duration-[180ms]"
+                />
               </div>
-              <div className="sm:col-span-2">
-                <label className="font-semibold text-gray-700 block mb-1">Alamat Kampus</label>
-                <input type="text" placeholder="Jl. Akademik No. 12" className="w-full px-3 py-2 rounded-lg border border-gray-300" />
+              <div className="sm:col-span-2 space-y-2">
+                <label className="block text-[13.5px] font-medium text-[#374151] dark:text-gray-200 leading-[1.4]">
+                  Alamat kampus{' '}
+                  <span className="font-normal text-[#6B7280] dark:text-gray-400">(Opsional)</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="Jl. Akademik No. 12"
+                  className="w-full h-10 px-3.5 rounded-lg border border-[#D1D5DB] dark:border-white/[0.16] bg-white dark:bg-[#181B21] text-[13.5px] text-gray-900 dark:text-gray-100 leading-[1.5] outline-none focus:border-[#ee2e65] focus:ring-2 focus:ring-[#ee2e65]/20 transition-[border-color,box-shadow] duration-[180ms]"
+                />
               </div>
             </div>
           </UiDocSection>
@@ -1671,22 +1715,34 @@ export const DataEntryUiKit: React.FC<DataEntryUiKitProps> = ({ activeSubJump })
           <UiDocSection
             id="fl-icon"
             title="Form with icon"
-            classesHint="relative / pl-9 pr-3"
-            codeSnippet={`<div className="relative">\n  <User className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2" />\n  <input className="w-full pl-9 pr-3 py-2 rounded-lg border" />\n</div>`}
+            classesHint="relative / pl-10 pr-3.5 h-10 rounded-lg border-[#D1D5DB]"
+            codeSnippet={`<div className="relative">\n  <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500" />\n  <input className="w-full h-10 pl-10 pr-3.5 rounded-lg border border-[#D1D5DB] focus:border-[#ee2e65]" />\n</div>`}
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs max-w-xl">
-              <div>
-                <label className="font-semibold text-gray-700 block mb-1">Nama Pengajar</label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-xl">
+              <div className="space-y-2">
+                <label className="block text-[13.5px] font-medium text-[#374151] dark:text-gray-200 leading-[1.4]">
+                  Nama pengajar
+                </label>
                 <div className="relative">
-                  <User className="w-3.5 h-3.5 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input type="text" defaultValue="James Wilson" className="w-full pl-9 pr-3 py-2 rounded-lg border border-gray-300" />
+                  <User className="w-4 h-4 text-gray-500 dark:text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    defaultValue="James Wilson"
+                    className="w-full h-10 pl-10 pr-3.5 rounded-lg border border-[#D1D5DB] dark:border-white/[0.16] bg-white dark:bg-[#181B21] text-[13.5px] text-gray-900 dark:text-gray-100 leading-[1.5] outline-none focus:border-[#ee2e65] focus:ring-2 focus:ring-[#ee2e65]/20 transition-[border-color,box-shadow] duration-[180ms]"
+                  />
                 </div>
               </div>
-              <div>
-                <label className="font-semibold text-gray-700 block mb-1">Email Kampus</label>
+              <div className="space-y-2">
+                <label className="block text-[13.5px] font-medium text-[#374151] dark:text-gray-200 leading-[1.4]">
+                  Email kampus
+                </label>
                 <div className="relative">
-                  <Mail className="w-3.5 h-3.5 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input type="email" defaultValue="james@edu.id" className="w-full pl-9 pr-3 py-2 rounded-lg border border-gray-300" />
+                  <Mail className="w-4 h-4 text-gray-500 dark:text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="email"
+                    defaultValue="james@edu.id"
+                    className="w-full h-10 pl-10 pr-3.5 rounded-lg border border-[#D1D5DB] dark:border-white/[0.16] bg-white dark:bg-[#181B21] text-[13.5px] text-gray-900 dark:text-gray-100 leading-[1.5] outline-none focus:border-[#ee2e65] focus:ring-2 focus:ring-[#ee2e65]/20 transition-[border-color,box-shadow] duration-[180ms]"
+                  />
                 </div>
               </div>
             </div>
@@ -1695,17 +1751,29 @@ export const DataEntryUiKit: React.FC<DataEntryUiKitProps> = ({ activeSubJump })
           <UiDocSection
             id="fl-horizontal"
             title="Horizontal form"
-            classesHint="grid grid-cols-12 items-center gap-2"
-            codeSnippet={`<div className="grid grid-cols-12 items-center gap-2">\n  <label className="col-span-4 font-semibold">Email Dosen</label>\n  <input className="col-span-8 px-3 py-1.5 rounded-lg border" />\n</div>`}
+            classesHint="grid grid-cols-12 items-center gap-4"
+            codeSnippet={`<div className="grid grid-cols-12 items-center gap-4">\n  <label className="col-span-4 text-[13.5px] font-medium text-[#374151]">Email koordinator</label>\n  <input className="col-span-8 h-10 px-3.5 rounded-lg border border-[#D1D5DB]" />\n</div>`}
           >
-            <div className="max-w-md space-y-3 text-xs">
-              <div className="grid grid-cols-12 items-center gap-2">
-                <label className="col-span-4 font-semibold text-gray-700">Email Lead</label>
-                <input type="email" defaultValue="lead@uikit.design" className="col-span-8 px-3 py-1.5 rounded-lg border border-gray-300" />
+            <div className="max-w-lg space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-12 sm:items-center gap-2 sm:gap-4">
+                <label className="sm:col-span-4 text-[13.5px] font-medium text-[#374151] dark:text-gray-200 leading-[1.4]">
+                  Email koordinator
+                </label>
+                <input
+                  type="email"
+                  defaultValue="lead@uikit.design"
+                  className="sm:col-span-8 h-10 px-3.5 rounded-lg border border-[#D1D5DB] dark:border-white/[0.16] bg-white dark:bg-[#181B21] text-[13.5px] text-gray-900 dark:text-gray-100 leading-[1.5] outline-none focus:border-[#ee2e65] focus:ring-2 focus:ring-[#ee2e65]/20 transition-[border-color,box-shadow] duration-[180ms]"
+                />
               </div>
-              <div className="grid grid-cols-12 items-center gap-2">
-                <label className="col-span-4 font-semibold text-gray-700">Kode Kelas</label>
-                <input type="text" defaultValue="Class 302" className="col-span-8 px-3 py-1.5 rounded-lg border border-gray-300" />
+              <div className="grid grid-cols-1 sm:grid-cols-12 sm:items-center gap-2 sm:gap-4">
+                <label className="sm:col-span-4 text-[13.5px] font-medium text-[#374151] dark:text-gray-200 leading-[1.4]">
+                  Kode kelas
+                </label>
+                <input
+                  type="text"
+                  defaultValue="Class 302"
+                  className="sm:col-span-8 h-10 px-3.5 rounded-lg border border-[#D1D5DB] dark:border-white/[0.16] bg-white dark:bg-[#181B21] text-[13.5px] text-gray-900 dark:text-gray-100 leading-[1.5] outline-none focus:border-[#ee2e65] focus:ring-2 focus:ring-[#ee2e65]/20 transition-[border-color,box-shadow] duration-[180ms]"
+                />
               </div>
             </div>
           </UiDocSection>
@@ -1713,24 +1781,28 @@ export const DataEntryUiKit: React.FC<DataEntryUiKitProps> = ({ activeSubJump })
           <UiDocSection
             id="fl-inline"
             title="Inline forms"
-            classesHint="flex flex-wrap items-center gap-2"
-            codeSnippet={`<div className="flex flex-wrap items-center gap-2">\n  <input placeholder="Cari..." />\n  <CustomSelect value={term} onChange={setTerm} options={...} />\n  <button>Cari</button>\n</div>`}
+            classesHint="flex flex-wrap items-center gap-2 · touch-target-44 · 1 main CTA"
+            codeSnippet={`<div className="flex flex-wrap items-center gap-2">\n  <input className="h-10 px-3.5 rounded-lg border border-[#D1D5DB]" placeholder="Cari NIP/NIS..." />\n  <CustomSelect value={term} onChange={setTerm} options={...} />\n  <button className="touch-target-44 h-10 px-4 rounded-lg bg-[#ee2e65] text-white font-semibold">Cari</button>\n</div>`}
           >
-            <div className="max-w-lg flex flex-wrap items-center gap-2 text-xs">
-              <input type="text" placeholder="Cari NIP/NIS..." className="flex-1 min-w-[140px] px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:border-primary-600" />
+            <div className="max-w-xl flex flex-wrap items-center gap-2.5">
+              <input
+                type="text"
+                placeholder="Cari NIP atau nama peserta..."
+                className="flex-1 min-w-[180px] h-10 px-3.5 rounded-lg border border-[#D1D5DB] dark:border-white/[0.16] bg-white dark:bg-[#181B21] text-[13.5px] text-gray-900 dark:text-gray-100 leading-[1.5] outline-none focus:border-[#ee2e65] focus:ring-2 focus:ring-[#ee2e65]/20 transition-[border-color,box-shadow] duration-[180ms]"
+              />
               <CustomSelect
                 value={inlineTermVal}
                 onChange={setInlineTermVal}
-                triggerClassName="px-3 py-2"
-                ariaLabel="Pilih Term"
+                ariaLabel="Pilih periode"
                 options={[
                   { value: 'Term 1', label: 'Term 1' },
                   { value: 'Term 2', label: 'Term 2' },
                 ]}
               />
               <button
+                type="button"
                 onClick={() => triggerToast('Filter Inline', `Menampilkan data ${inlineTermVal}.`, 'info')}
-                className="px-4 py-2 rounded-lg bg-gray-900 text-white font-semibold cursor-pointer"
+                className="touch-target-44 ui-btn-no-jump h-10 px-5 rounded-lg bg-[#ee2e65] hover:bg-[#d82256] text-white text-[13.5px] font-semibold transition-colors cursor-pointer"
               >
                 Cari
               </button>

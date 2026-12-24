@@ -79,8 +79,8 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
     <div
       className={`w-full max-w-[348px] p-[10px] rounded-[42px] transition-colors duration-200 ${
         bezel === 'dark'
-          ? 'bg-[#1E1F23] ring-1 ring-white/[0.10] shadow-[0_24px_60px_-16px_rgba(0,0,0,0.42)]'
-          : 'bg-[#ECEFF5] ring-1 ring-black/[0.08] shadow-[0_24px_56px_-18px_rgba(15,23,42,0.16)]'
+          ? 'bg-[#1E1F23] ring-1 ring-white/[0.10] shadow-layered-float'
+          : 'bg-[#ECEFF5] ring-1 ring-black/[0.08] shadow-layered-float'
       } ${className}`}
     >
       <div

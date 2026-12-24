@@ -18,6 +18,8 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { UiDocPage, UiDocSection } from './UiDocBlock';
+import { EightMotionPatternsUiKit } from './EightMotionPatternsUiKit';
+import { NineteenMotionRulesUiKit } from './NineteenMotionRulesUiKit';
 import { playUiMotionSound } from '../../utils/uiMotionSound';
 import {
   ACTION_BTN_PRIMARY,
@@ -118,18 +120,33 @@ export const MotionUiKit: React.FC = () => {
   return (
     <UiDocPage
       title="Motion & Animations"
-      description="Standar gerak UI KIT berbasis aturan Emil Kowalski (--ease-out / --ease-fluid, durasi < 300ms, scale(0.95) + opacity: 0), dikombinasikan dengan Spring physics, Own-Beat Stagger (+45ms/beat), dan Sensory Polish."
+      description="19 aturan animasi UI (Doherty <400ms, timing 100–500ms, frekuensi 100×/hari = 0ms, 9 prinsip Disney, dan 7 craft modern) serta 8 pola animasi inti (Shared element, Spring, Morph, Capped Stagger, Layout, Rolling numbers, Faster Exit, dan Reduced motion)."
       subLinks={[
+        { id: 'mot-19-rules', label: '19 Animation Rules (Live)' },
+        { id: 'mot-shared-element', label: '1. Shared Element' },
+        { id: 'mot-spring-physics', label: '2. Spring' },
+        { id: 'mot-morph', label: '3. Morph' },
+        { id: 'mot-stagger-cascade', label: '4. Stagger (40ms / 300ms Cap)' },
+        { id: 'mot-layout-slide', label: '5. Layout Animation' },
+        { id: 'mot-rolling-numbers', label: '6. Rolling Numbers' },
+        { id: 'mot-exit-faster', label: '7. Exit Animation' },
+        { id: 'mot-reduced-fade', label: '8. Reduced Motion' },
         { id: 'mot-emil-rules', label: '3 CSS Animation Rules' },
-        { id: 'mot-craft-details', label: 'Spring, Stagger & Sensory Polish' },
+        { id: 'mot-craft-details', label: 'Sensory Polish' },
         { id: 'mot-easing', label: 'Easing Curves' },
-        { id: 'mot-entrance', label: 'Entrances & Stagger' },
-        { id: 'mot-pop', label: 'Popovers, Fold & Drawers' },
-        { id: 'mot-feedback', label: 'Feedback Micro-Interactions' },
-        { id: 'mot-spring', label: 'Springs & Adaptive Axis' },
-        { id: 'mot-a11y', label: 'Reduced Motion & Rules' },
+        { id: 'mot-entrance', label: 'Entrances' },
+        { id: 'mot-pop', label: 'Popovers & Drawers' },
+        { id: 'mot-feedback', label: 'Feedback' },
+        { id: 'mot-spring', label: 'Adaptive Axis' },
+        { id: 'mot-a11y', label: 'Compositor Rules' },
       ]}
     >
+      {/* 19 UI ANIMATION RULES LIVE WORKBENCH */}
+      <NineteenMotionRulesUiKit />
+
+      {/* 8 CORE UI MOTION PATTERNS */}
+      <EightMotionPatternsUiKit />
+
       {/* 0. EMIL KOWALSKI'S 3 CSS ANIMATION RULES (RECOMMENDED STANDARDS) */}
       <UiDocSection
         id="mot-emil-rules"

@@ -12,8 +12,6 @@ import {
   MoreHorizontal,
   Flag,
   Layers,
-  Lock,
-  RefreshCw,
   Archive,
   BookOpen,
   Loader2,
@@ -32,6 +30,7 @@ import { TimelineUiKit } from './TimelineUiKit';
 import { KpiCardUiKit } from './KpiCardUiKit';
 import { CardArticleUiKit } from './CardArticleUiKit';
 import { StatesUiKit } from './StatesUiKit';
+import { PopupTypesSection } from './PopupTypesUiKit';
 import { PASTEL_THEMES } from '../../constants/theme';
 import { ACTION_BTN_PRIMARY, ACTION_BTN_SECONDARY } from '../../constants/buttonStyles';
 import { playUiMotionSound } from '../../utils/uiMotionSound';
@@ -1228,7 +1227,9 @@ export const DataDisplayUiKit: React.FC<DataDisplayUiKitProps> = ({ activeSubJum
       {isVisible('modal') && (
         <UiDocPage
           title="Modal"
+          description="Panduan memilih 6 jenis pop-up yang tepat (Modal, Bottom sheet, Toast, Popover, Drawer, Full-screen takeover) beserta variasi ukuran dan perilaku dialog."
           subLinks={[
+            { id: 'mdl-six-popups', label: '6 Types of Pop-ups' },
             { id: 'mdl-components', label: 'Modal Components' },
             { id: 'mdl-live', label: 'Live demo' },
             { id: 'mdl-scroll', label: 'Scrolling long content' },
@@ -1238,6 +1239,8 @@ export const DataDisplayUiKit: React.FC<DataDisplayUiKitProps> = ({ activeSubJum
             { id: 'mdl-sheet', label: 'Bottom Sheet' },
           ]}
         >
+          <PopupTypesSection />
+
           <UiDocSection
             id="mdl-components"
             title="Modal Components"
@@ -1396,7 +1399,7 @@ export const DataDisplayUiKit: React.FC<DataDisplayUiKitProps> = ({ activeSubJum
           ]}
         >
           <UiDocSection id="crd-basic" title="Card basic" classesHint="p-5 rounded-xl border border-gray-300 bg-white max-w-sm" codeSnippet={`<div className="p-5 rounded-xl border border-gray-300 bg-white max-w-sm space-y-2">\n  <h4 className="font-bold text-sm text-gray-900">Turunan fungsi</h4>\n  <p className="text-gray-600">Matematika · Kelas 12 — Memahami aturan rantai dan titik stasioner kurva.</p>\n  <button className={ACTION_BTN_PRIMARY}>Buka materi</button>\n</div>`}>
-            <div className="p-5 rounded-xl border border-gray-300 bg-white max-w-sm text-xs space-y-2.5 transition-all duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-1 hover:shadow-[0_14px_28px_-10px_rgba(15,23,42,0.12)]">
+            <div className="p-5 rounded-xl border border-gray-300 bg-white max-w-sm text-xs space-y-2.5 shadow-layered shadow-layered-hover hover:-translate-y-1">
               <div className="text-[11px] text-gray-500">Matematika · Kelas 12</div>
               <h4 className="font-bold text-sm text-gray-900">Turunan fungsi</h4>
               <p className="text-gray-600 leading-relaxed">
@@ -1413,7 +1416,7 @@ export const DataDisplayUiKit: React.FC<DataDisplayUiKitProps> = ({ activeSubJum
           </UiDocSection>
 
           <UiDocSection id="crd-header-footer" title="Header and Footer" classesHint="rounded-xl border border-gray-300 overflow-hidden max-w-sm" codeSnippet={`<div className="rounded-xl border overflow-hidden">\n  <div className="px-4 py-2.5 bg-gray-50 border-b font-semibold">Matematika · Kelas 12</div>\n  <div className="p-4">Turunan fungsi</div>\n  <div className="px-4 py-2 bg-gray-50 border-t flex justify-between"><span>12 soal latihan</span><a>Buka materi</a></div>\n</div>`}>
-            <div className="rounded-xl border border-gray-300 overflow-hidden max-w-sm text-xs bg-white transition-all duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-1 hover:shadow-[0_14px_28px_-10px_rgba(15,23,42,0.12)]">
+            <div className="rounded-xl border border-gray-300 overflow-hidden max-w-sm text-xs bg-white shadow-layered shadow-layered-hover hover:-translate-y-1">
               <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-200 font-semibold text-gray-800 flex justify-between items-center">
                 <span>Matematika · Kelas 12</span>
                 <MoreHorizontal className="w-4 h-4 text-gray-500" />
@@ -1502,12 +1505,14 @@ export const DataDisplayUiKit: React.FC<DataDisplayUiKitProps> = ({ activeSubJum
           </UiDocSection>
 
           <UiDocSection id="crd-overlay" title="Image overlays" classesHint="relative h-44 rounded-xl overflow-hidden max-w-md" codeSnippet={`<div className="relative h-44 rounded-xl overflow-hidden max-w-md">\n  <img src={thumbnail} alt="Catatan Turunan fungsi" className="absolute inset-0 w-full h-full object-cover" />\n  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/15" />\n  <div className="relative z-10 p-5 text-white">\n    <div className="text-xs text-gray-200">Matematika · Kelas 12 · 18 menit</div>\n    <h4 className="font-bold text-base">Turunan fungsi</h4>\n  </div>\n</div>`}>
-            <div className="group relative h-44 rounded-xl overflow-hidden border border-gray-300 bg-gray-900 text-white p-5 flex flex-col justify-end max-w-md text-xs">
+            <div className="group relative h-44 rounded-xl overflow-hidden border border-gray-300 bg-gray-900 text-white p-5 flex flex-col justify-end max-w-md text-xs shadow-layered">
               <img
                 src={cardOverlayImg}
                 alt="Catatan pembelajaran Turunan fungsi Matematika Kelas 12"
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-[260ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105"
+                className="absolute inset-0 w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/15" />
               <div className="relative z-10 space-y-1">
@@ -1523,13 +1528,15 @@ export const DataDisplayUiKit: React.FC<DataDisplayUiKitProps> = ({ activeSubJum
           </UiDocSection>
 
           <UiDocSection id="crd-horizontal" title="Horizontal" classesHint="rounded-xl border overflow-hidden flex h-36 max-w-md" codeSnippet={`<div className="rounded-xl border overflow-hidden flex h-36">\n  <img src={thumbnail} className="w-1/3 h-full object-cover" />\n  <div className="p-4 flex-1">Turunan fungsi</div>\n</div>`}>
-            <div className="group rounded-xl border border-gray-300 overflow-hidden flex h-36 max-w-md text-xs bg-white transition-all duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-1 hover:shadow-[0_14px_28px_-10px_rgba(15,23,42,0.12)]">
+            <div className="group rounded-xl border border-gray-300 overflow-hidden flex h-36 max-w-md text-xs bg-white shadow-layered shadow-layered-hover hover:-translate-y-0.5">
               <div className="w-1/3 bg-gray-100 shrink-0 overflow-hidden">
                 <img
                   src={cardOverlayImg}
                   alt="Thumbnail Turunan fungsi"
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover transition-transform duration-[260ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105"
+                  className="w-full h-full object-cover"
                 />
               </div>
               <div className="p-4 flex-1 flex flex-col justify-between">
